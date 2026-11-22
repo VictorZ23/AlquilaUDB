@@ -1,10 +1,109 @@
+
+## Configuración necesaria para utilizar el CRUD REST
+
+> [!IMPORTANT]
+> **Las operaciones administrativas de la API REST requieren
+> configurar una clave de acceso en el equipo donde se
+> ejecuta AlquilaUDB.**
+>
+> Esta clave no está incluida en GitHub por razones de
+> seguridad. Cada persona que descargue el proyecto
+> debe configurar su propia clave.
+
+### 1. Crear la clave administrativa
+
+En Windows 10 u 11:
+
+1. Presionar `Windows + R`.
+2. Escribir `sysdm.cpl` y presionar Enter.
+3. Abrir **Opciones avanzadas**.
+4. Seleccionar **Variables de entorno**.
+5. En **Variables de usuario**, seleccionar **Nueva**.
+6. Crear la siguiente variable:
+
+**Nombre de la variable:**
+
+`ALQUILAUDB_API_KEY`
+
+**Valor de la variable:**
+
+Una clave propia de al menos 24 caracteres.
+Se recomienda utilizar 32 caracteres o más.
+
+No utilizar una contraseña personal ni publicar
+esta clave en el repositorio.
+
+### 2. Reiniciar el entorno
+
+Después de configurar la variable:
+
+1. Detener Apache Tomcat.
+2. Cerrar completamente NetBeans.
+3. Abrir nuevamente NetBeans.
+4. Iniciar el proyecto AlquilaUDB.
+
+Si Tomcat no reconoce la nueva configuración,
+puede ser necesario cerrar sesión en Windows
+y volver a iniciarla.
+
+### 3. Utilizar el cliente REST
+
+Abrir:
+
+http://localhost:8080/AlquilaUDB/cliente-rest.html
+
+Después:
+
+1. Seleccionar **Administrar viviendas**.
+2. Introducir la clave configurada en Windows
+   en el campo **Clave administrativa (X-API-Key)**.
+3. Utilizar los formularios y botones para
+   agregar, editar o eliminar viviendas.
+
+La clave se envía al servidor mediante
+la cabecera HTTP `X-API-Key`.
+
+### 4. Operaciones públicas y protegidas
+
+| Operación | ¿Requiere clave? |
+|---|---|
+| Consultar viviendas | No |
+| Consultar detalles | No |
+| Consultar reseñas | No |
+| Publicar reseñas | No |
+| Agregar viviendas | Sí |
+| Editar viviendas | Sí |
+| Eliminar viviendas | Sí |
+
+### 5. Posibles errores de autorización
+
+| Código HTTP | Significado |
+|---|---|
+| 401 | No se proporcionó una clave |
+| 403 | La clave proporcionada es incorrecta |
+| 503 | Tomcat no tiene configurada una clave válida |
+
+**Nota de seguridad:**
+
+Esta implementación utiliza una clave administrativa
+compartida con fines académicos y para pruebas locales.
+
+No debe utilizarse como mecanismo de autenticación
+de una aplicación pública sin HTTPS y controles
+adicionales.
+
+Cada instalación de AlquilaUDB puede utilizar
+una clave administrativa distinta.
+
+---
+
 # AlquilaUDB
 
 ## Sistema web de gestión de viviendas para estudiantes universitarios
 
-**Universidad Don Bosco**  
-**Asignatura:** Desarrollo de Aplicaciones con Web Frameworks (DWF901)  
-**Estudiante:** Carlos Víctor Zaun Gómez  
+**Universidad Don Bosco**
+**Asignatura:** Desarrollo de Aplicaciones con Web Frameworks (DWF901)
+**Estudiante:** Carlos Víctor Zaun Gómez
 **Proyecto académico — Fases I, II y III**
 
 ---
@@ -148,18 +247,18 @@ JSF → Managed Beans / CDI → DAO JPA → Hibernate → MySQL
 
 ### Fase III
 
-Cliente HTML / JavaScript  
-↓  
-HTTP / JSON  
-↓  
-Jersey / JAX-RS  
-↓  
-Recursos REST y filtros  
-↓  
-ViviendaJpaDAO  
-↓  
-JPA / Hibernate  
-↓  
+Cliente HTML / JavaScript
+↓
+HTTP / JSON
+↓
+Jersey / JAX-RS
+↓
+Recursos REST y filtros
+↓
+ViviendaJpaDAO
+↓
+JPA / Hibernate
+↓
 MySQL
 
 Los diferentes módulos utilizan la misma base de datos.
@@ -557,5 +656,5 @@ El proyecto documenta así la integración entre frontend, servicios web y persi
 
 ---
 
-**Repositorio oficial:**  
+**Repositorio oficial:**
 https://github.com/VictorZ23/AlquilaUDB
