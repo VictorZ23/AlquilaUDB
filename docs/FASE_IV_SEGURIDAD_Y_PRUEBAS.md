@@ -1,9 +1,9 @@
 # AlquilaUDB — Fase IV: Spring, seguridad y pruebas
 
-**Proyecto:** AlquilaUDB · DWF901  
-**Fecha de evidencia:** 5 de diciembre de 2026  
-**Rama de trabajo:** `fase-iv-spring`  
-**Estado:** integración básica de Spring y controles principales de la API comprobados en local. La batería automática, el despliegue externo y la validación de producción están pendientes.
+- **Proyecto:** AlquilaUDB · DWF901
+- **Fecha de evidencia:** 5 de diciembre de 2026
+- **Rama de trabajo:** `fase-iv-spring`
+- **Estado:** integración básica de Spring y controles principales de la API comprobados en local. La batería automática, el despliegue externo y la validación de producción están pendientes.
 
 ## 1. Objetivo y alcance
 
