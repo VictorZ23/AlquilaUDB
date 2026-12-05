@@ -4,1695 +4,542 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AlquilaUDB - Cliente REST</title>
-
     <style>
-        :root {
-            font-family: Arial, Helvetica, sans-serif;
-            color-scheme: light;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            color: #233e66;
-            background: linear-gradient(130deg, #eef3fb, #e1eaf8);
-            min-height: 100vh;
-        }
-
-        .contenedor {
-            max-width: 1150px;
-            margin: 0 auto;
-            padding: 42px 22px 70px;
-        }
-
-        h1 {
-            font-size: 32px;
-            margin: 0 0 22px;
-        }
-
-        h2 {
-            font-size: 24px;
-            margin-top: 0;
-        }
-
-        h3 {
-            font-size: 19px;
-            line-height: 1.3;
-            margin-top: 0;
-        }
-
-        p {
-            line-height: 1.55;
-        }
-
-        .subtitulo {
-            margin-bottom: 20px;
-        }
-
-        .acciones {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            align-items: center;
-            margin-bottom: 18px;
-        }
-
-        button {
-            background: linear-gradient(#3c6397, #203d62);
-            border: 1px solid #294b75;
-            border-radius: 6px;
-            color: white;
-            padding: 11px 16px;
-            font-weight: 700;
-            cursor: pointer;
-            box-shadow: 0 3px 7px #1d385227;
-        }
-
-        button:hover {
-            filter: brightness(1.12);
-        }
-
-        button:disabled {
-            opacity: 0.6;
-            cursor: wait;
-        }
-
-        button:focus-visible,
-        input:focus-visible,
-        textarea:focus-visible,
-        select:focus-visible {
-            outline: 3px solid #679bd4;
-            outline-offset: 2px;
-        }
-
-        .secundario {
-            background: #f4f7fc;
-            color: #203d62;
-            border-color: #9bb2d0;
-        }
-
-        .peligro {
-            background: linear-gradient(#ad4552, #812936);
-            border-color: #812936;
-        }
-
-        .pequeno {
-            padding: 9px 12px;
-            font-size: 13px;
-        }
-
-        .rejilla {
-            display: grid;
-            grid-template-columns: repeat(
-                auto-fit, minmax(270px, 1fr)
-            );
-            gap: 16px;
-            margin-top: 20px;
-        }
-
-        .tarjeta,
-        .panel {
-            background: #fff;
-            border: 1px solid #cbd9ec;
-            border-radius: 12px;
-            box-shadow: 0 5px 16px #223d5814;
-        }
-
-        .tarjeta {
-            padding: 21px;
-            min-height: 190px;
-        }
-
-        .tarjeta p {
-            margin: 14px 0;
-        }
-
-        .botones-tarjeta {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .panel {
-            padding: 26px;
-            margin: 28px 0;
-        }
-
-        .panel-interno {
-            background: #f4f7fd;
-            border: 1px solid #d1deee;
-            border-radius: 10px;
-            padding: 20px;
-            margin-top: 22px;
-        }
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 16px;
-        }
-
-        .campo {
-            display: flex;
-            flex-direction: column;
-            gap: 7px;
-        }
-
-        .campo.ancho {
-            grid-column: 1 / -1;
-        }
-
-        label {
-            font-weight: bold;
-        }
-
-        input,
-        select,
-        textarea {
-            width: 100%;
-            min-height: 44px;
-            border: 1px solid #b8cce6;
-            border-radius: 7px;
-            padding: 10px 12px;
-            font: inherit;
-            color: #1d3556;
-            background: #fff;
-        }
-
-        textarea {
-            min-height: 95px;
-            resize: vertical;
-        }
-
-        .ayuda {
-            color: #586c86;
-            font-size: 13px;
-            margin-top: 8px;
-        }
-
-        .estado {
-            margin: 13px 0;
-            border-radius: 7px;
-            padding: 11px 14px;
-            background: #edf3fb;
-            border: 1px solid #b7cce4;
-        }
-
-        .estado:empty {
-            display: none;
-        }
-
-        .estado.error {
-            background: #fff0f1;
-            border-color: #e5b7bd;
-            color: #822e3a;
-        }
-
-        .estado.exito {
-            background: #ebf7ee;
-            border-color: #afd6b9;
-            color: #245b36;
-        }
-
-        .resena {
-            padding: 14px 0;
-            border-bottom: 1px solid #dbe5f1;
-        }
-
-        .resena:last-child {
-            border-bottom: none;
-        }
-
-        .resena strong {
-            color: #193d6a;
-        }
-
-        .resena small {
-            display: block;
-            color: #687d99;
-            margin-top: 6px;
-        }
-
-        .oculto {
-            display: none !important;
-        }
-
-        @media (max-width: 690px) {
-            .form-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .contenedor {
-                padding: 24px 12px;
-            }
-
-            h1 {
-                font-size: 27px;
-            }
-
-            .panel {
-                padding: 17px;
-            }
-        }
+        :root { color-scheme: light; font-family: Arial, Helvetica, sans-serif; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: #233e66; background: linear-gradient(130deg, #eef3fb, #e1eaf8); min-height: 100vh; }
+        .contenedor { max-width: 1150px; margin: 0 auto; padding: 42px 22px 70px; }
+        h1 { font-size: 32px; margin: 0 0 22px; }
+        h2 { font-size: 24px; margin-top: 0; }
+        h3 { font-size: 19px; line-height: 1.3; margin-top: 0; }
+        p { line-height: 1.55; }
+        .subtitulo { margin-bottom: 20px; }
+        .acciones { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 18px; }
+        button { background: linear-gradient(#3c6397, #203d62); border: 1px solid #294b75; border-radius: 6px; color: white; padding: 11px 16px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 7px #1d385227; }
+        button:hover { filter: brightness(1.12); }
+        button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid #679bd4; outline-offset: 2px; }
+        button:disabled { opacity: .6; cursor: wait; }
+        .secundario { background: #f4f7fc; color: #203d62; border-color: #9bb2d0; }
+        .peligro { background: linear-gradient(#ad4552, #812936); border-color: #812936; }
+        .pequeno { padding: 9px 12px; font-size: 13px; }
+        .rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; margin-top: 20px; }
+        .tarjeta, .panel { background: #fff; border: 1px solid #cbd9ec; border-radius: 12px; box-shadow: 0 5px 16px #223d5814; }
+        .tarjeta { padding: 21px; min-height: 190px; }
+        .tarjeta p { margin: 14px 0; }
+        .botones-tarjeta { display: flex; flex-wrap: wrap; gap: 8px; }
+        .panel { padding: 26px; margin: 28px 0; }
+        .panel-interno { background: #f4f7fd; border: 1px solid #d1deee; border-radius: 10px; padding: 20px; margin-top: 22px; }
+        .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        .campo { display: flex; flex-direction: column; gap: 7px; }
+        .campo.ancho { grid-column: 1 / -1; }
+        label { font-weight: bold; }
+        input, select, textarea { width: 100%; min-height: 44px; border: 1px solid #b8cce6; border-radius: 7px; padding: 10px 12px; font: inherit; color: #1d3556; background: #fff; }
+        textarea { min-height: 95px; resize: vertical; }
+        .ayuda { color: #586c86; font-size: 13px; margin-top: 8px; }
+        .estado { margin: 13px 0; border-radius: 7px; padding: 11px 14px; background: #edf3fb; border: 1px solid #b7cce4; }
+        .estado:empty { display: none; }
+        .estado.error { background: #fff0f1; border-color: #e5b7bd; color: #822e3a; }
+        .estado.exito { background: #ebf7ee; border-color: #afd6b9; color: #245b36; }
+        .resena { padding: 14px 0; border-bottom: 1px solid #dbe5f1; }
+        .resena:last-child { border-bottom: none; }
+        .resena strong { color: #193d6a; }
+        .resena small { display: block; color: #687d99; margin-top: 6px; }
+        .oculto { display: none !important; }
+        @media (max-width: 690px) { .form-grid { grid-template-columns: 1fr; } .contenedor { padding: 24px 12px; } h1 { font-size: 27px; } .panel { padding: 17px; } }
     </style>
 </head>
-
 <body>
-
 <main class="contenedor">
-
     <h1>AlquilaUDB - Cliente REST</h1>
-
-    <p class="subtitulo">
-        Cliente desarrollado con HTML y JavaScript
-        para consumir los servicios REST de AlquilaUDB.
-    </p>
-
-    <!-- ================================== -->
-    <!-- CONTROLES GENERALES                -->
-    <!-- ================================== -->
+    <p class="subtitulo">Cliente desarrollado con HTML y JavaScript para consumir los servicios REST de AlquilaUDB.</p>
 
     <div class="acciones">
-
-        <button type="button" id="actualizar">
-            Actualizar viviendas
-        </button>
-
-        <button type="button"
-                id="alternar-admin"
-                class="secundario"
-                aria-expanded="false">
-            Administrar viviendas
-        </button>
-
+        <button type="button" id="actualizar">Actualizar viviendas</button>
+        <button type="button" id="alternar-admin" class="secundario" aria-expanded="false">Administrar viviendas</button>
     </div>
-
     <p id="contador" aria-live="polite"></p>
+    <div id="estado-listado" class="estado" role="status" aria-live="polite"></div>
 
-    <div id="estado-listado"
-         class="estado"
-         role="status"
-         aria-live="polite"></div>
-
-    <!-- ================================== -->
-    <!-- ADMINISTRACION DE VIVIENDAS        -->
-    <!-- ================================== -->
-
-    <section id="administracion"
-             class="panel oculto"
-             aria-label="Administracion de viviendas">
-
+    <section id="administracion" class="panel oculto" aria-label="Administracion de viviendas">
         <h2>Administración de viviendas</h2>
-
-        <p>
-            Agrega, modifica o elimina viviendas
-            utilizando los endpoints protegidos
-            de nuestra API REST.
-        </p>
-
-        <!-- CLAVE ADMINISTRATIVA -->
-
+        <p>Agrega, modifica o elimina viviendas utilizando los endpoints protegidos de la API REST.</p>
         <div class="panel-interno">
-
-            <div class="campo">
-
-                <label for="clave">
-                    Clave administrativa (X-API-Key)
-                </label>
-
-                <input id="clave"
-                       type="password"
-                       autocomplete="off"
-                       spellcheck="false"
-                       placeholder="Introduce tu clave administrativa">
-
+            <h3>Identificación para operaciones administrativas</h3>
+            <div class="form-grid">
+                <div class="campo">
+                    <label for="usuario-admin">Usuario</label>
+                    <input id="usuario-admin" type="text" value="admin" maxlength="100" autocomplete="off" spellcheck="false" placeholder="admin">
+                </div>
+                <div class="campo">
+                    <label for="contrasena-admin">Contraseña</label>
+                    <input id="contrasena-admin" type="password" autocomplete="off" spellcheck="false" placeholder="Contraseña del usuario">
+                </div>
             </div>
-
-            <p class="ayuda">
-                La clave se utiliza únicamente mientras
-                esta página está abierta. No se guarda en
-                el almacenamiento del navegador.
-                No utilices este cliente por HTTP
-                en Internet.
-            </p>
-
-            <button type="button"
-                    class="secundario pequeno"
-                    id="limpiar-clave">
-                Borrar clave
-            </button>
-
+            <p class="ayuda">Para registrar, editar o eliminar viviendas se requiere el perfil ADMIN. El perfil VISITANTE puede consultar viviendas y publicar reseñas sin identificarse. También puedes introducir «visitante» aquí para comprobar que el servidor rechaza operaciones administrativas (HTTP 403).</p>
+            <p class="ayuda">Las credenciales se envían con HTTP Basic únicamente en las solicitudes administrativas. No se guardan en localStorage ni en el código. Se borran al ocultar este panel. Utiliza esta versión solo en localhost; HTTP Basic requiere HTTPS fuera de un entorno local.</p>
+            <button type="button" class="secundario pequeno" id="limpiar-credenciales">Borrar credenciales</button>
         </div>
-
-        <!-- FORMULARIO DE VIVIENDA -->
 
         <div class="panel-interno">
-
-            <h3 id="titulo-formulario">
-                Agregar vivienda
-            </h3>
-
-            <p id="ayuda-edicion" class="ayuda">
-                Completa los datos de la nueva vivienda.
-            </p>
-
+            <h3 id="titulo-formulario">Agregar vivienda</h3>
+            <p id="ayuda-edicion" class="ayuda">Completa los datos de la nueva vivienda.</p>
             <form id="formulario-vivienda">
-
                 <div class="form-grid">
-
                     <div class="campo ancho">
-
-                        <label for="v-titulo">
-                            Título *
-                        </label>
-
-                        <input id="v-titulo"
-                               required
-                               minlength="3"
-                               maxlength="100">
-
+                        <label for="v-titulo">Título *</label>
+                        <input id="v-titulo" required minlength="3" maxlength="100">
                     </div>
-
                     <div class="campo">
-
-                        <label for="v-tipo">
-                            Tipo *
-                        </label>
-
-                        <input id="v-tipo"
-                               required
-                               minlength="2"
-                               maxlength="30"
-                               placeholder="Habitación, Casa, Apartamento...">
-
+                        <label for="v-tipo">Tipo *</label>
+                        <input id="v-tipo" required minlength="2" maxlength="30" placeholder="Habitación, Casa, Apartamento...">
                     </div>
-
                     <div class="campo">
-
-                        <label for="v-zona">
-                            Zona *
-                        </label>
-
-                        <input id="v-zona"
-                               required
-                               minlength="2"
-                               maxlength="100">
-
+                        <label for="v-zona">Zona *</label>
+                        <input id="v-zona" required minlength="2" maxlength="100">
                     </div>
-
                     <div class="campo ancho">
-
-                        <label for="v-direccion">
-                            Dirección *
-                        </label>
-
-                        <input id="v-direccion"
-                               required
-                               minlength="5"
-                               maxlength="150">
-
+                        <label for="v-direccion">Dirección *</label>
+                        <input id="v-direccion" required minlength="5" maxlength="150">
                     </div>
-
                     <div class="campo">
-
-                        <label for="v-precio">
-                            Precio (USD) *
-                        </label>
-
-                        <input id="v-precio"
-                               type="number"
-                               required
-                               min="0.01"
-                               max="99999999.99"
-                               step="0.01">
-
+                        <label for="v-precio">Precio (USD) *</label>
+                        <input id="v-precio" type="number" required min="0.01" max="99999999.99" step="0.01">
                     </div>
-
                     <div class="campo">
-
-                        <label for="v-habitaciones">
-                            Habitaciones *
-                        </label>
-
-                        <input id="v-habitaciones"
-                               type="number"
-                               required
-                               min="1"
-                               max="100"
-                               step="1">
-
+                        <label for="v-habitaciones">Habitaciones *</label>
+                        <input id="v-habitaciones" type="number" required min="1" max="100" step="1">
                     </div>
-
                     <div class="campo ancho">
-
-                        <label for="v-descripcion">
-                            Descripción
-                        </label>
-
-                        <textarea id="v-descripcion"
-                                  maxlength="3000"></textarea>
-
+                        <label for="v-descripcion">Descripción</label>
+                        <textarea id="v-descripcion" maxlength="3000"></textarea>
                     </div>
-
                     <div class="campo">
-
-                        <label for="v-disponible">
-                            Disponibilidad *
-                        </label>
-
+                        <label for="v-disponible">Disponibilidad *</label>
                         <select id="v-disponible" required>
-
-                            <option value="true">
-                                Disponible
-                            </option>
-
-                            <option value="false">
-                                No disponible
-                            </option>
-
+                            <option value="true">Disponible</option>
+                            <option value="false">No disponible</option>
                         </select>
-
                     </div>
-
                 </div>
-
-                <p id="aviso-disponibilidad"
-                   class="ayuda"></p>
-
-                <div class="acciones"
-                     style="margin-top:18px">
-
-                    <button type="submit"
-                            id="guardar-vivienda">
-                        Registrar vivienda
-                    </button>
-
-                    <button type="button"
-                            id="nueva-vivienda"
-                            class="secundario">
-                        Nuevo registro / cancelar edición
-                    </button>
-
+                <p class="ayuda" id="aviso-disponibilidad"></p>
+                <div class="acciones" style="margin-top:18px">
+                    <button type="submit" id="guardar-vivienda">Registrar vivienda</button>
+                    <button type="button" id="nueva-vivienda" class="secundario">Nuevo registro / cancelar edición</button>
                 </div>
-
-                <div id="estado-admin"
-                     class="estado"
-                     role="status"
-                     aria-live="polite"></div>
-
+                <div id="estado-admin" class="estado" role="status" aria-live="polite"></div>
             </form>
-
         </div>
-
     </section>
-
-    <!-- ================================== -->
-    <!-- LISTADO DE VIVIENDAS               -->
-    <!-- ================================== -->
 
     <section aria-label="Listado de viviendas">
-
         <div id="viviendas" class="rejilla"></div>
-
     </section>
 
-    <!-- ================================== -->
-    <!-- DETALLE Y RESENAS                  -->
-    <!-- ================================== -->
-
-    <section id="detalle"
-             class="panel oculto"
-             aria-label="Detalle de vivienda">
-
+    <section id="detalle" class="panel oculto" aria-label="Detalle de vivienda">
         <h2 id="detalle-titulo"></h2>
-
         <p id="detalle-datos"></p>
-
         <p id="detalle-descripcion"></p>
-
-        <div id="estado-detalle"
-             class="estado"
-             role="status"
-             aria-live="polite"></div>
-
+        <div id="estado-detalle" class="estado" role="status" aria-live="polite"></div>
         <h3>Reseñas registradas</h3>
-
         <div id="resenas"></div>
-
         <div class="panel-interno">
-
             <h3>Escribir una reseña</h3>
-
             <form id="formulario-resena">
-
                 <div class="form-grid">
-
                     <div class="campo ancho">
-
-                        <label for="r-autor">
-                            Nombre *
-                        </label>
-
-                        <input id="r-autor"
-                               required
-                               minlength="2"
-                               maxlength="100">
-
+                        <label for="r-autor">Nombre *</label>
+                        <input id="r-autor" required minlength="2" maxlength="100">
                     </div>
-
                     <div class="campo">
-
-                        <label for="r-calificacion">
-                            Calificación *
-                        </label>
-
+                        <label for="r-calificacion">Calificación *</label>
                         <select id="r-calificacion" required>
-
-                            <option value="">
-                                Selecciona una opción
-                            </option>
-
+                            <option value="">Selecciona una opción</option>
                             <option value="1">1 / 5</option>
                             <option value="2">2 / 5</option>
                             <option value="3">3 / 5</option>
                             <option value="4">4 / 5</option>
                             <option value="5">5 / 5</option>
-
                         </select>
-
                     </div>
-
                     <div class="campo ancho">
-
-                        <label for="r-comentario">
-                            Comentario *
-                        </label>
-
-                        <textarea id="r-comentario"
-                                  required
-                                  minlength="10"
-                                  maxlength="1000"></textarea>
-
+                        <label for="r-comentario">Comentario *</label>
+                        <textarea id="r-comentario" required minlength="10" maxlength="1000"></textarea>
                     </div>
-
                 </div>
-
-                <div class="acciones"
-                     style="margin-top:18px">
-
-                    <button type="submit"
-                            id="guardar-resena">
-                        Publicar reseña
-                    </button>
-
-                    <button type="button"
-                            id="cerrar-detalle"
-                            class="secundario">
-                        Cerrar detalle
-                    </button>
-
+                <div class="acciones" style="margin-top:18px">
+                    <button type="submit" id="guardar-resena">Publicar reseña</button>
+                    <button type="button" id="cerrar-detalle" class="secundario">Cerrar detalle</button>
                 </div>
-
-                <div id="estado-resena"
-                     class="estado"
-                     role="status"
-                     aria-live="polite"></div>
-
+                <div id="estado-resena" class="estado" role="status" aria-live="polite"></div>
             </form>
-
         </div>
-
     </section>
-
 </main>
-
-<!-- ====================================== -->
-<!-- JAVASCRIPT                             -->
-<!-- ====================================== -->
-
 <script>
 (function () {
-
     "use strict";
 
     const BASE = "api/viviendas";
-
     const el = id => document.getElementById(id);
-
     const lista = el("viviendas");
-
     const panelAdmin = el("administracion");
-
     const panelDetalle = el("detalle");
-
-    const clave = el("clave");
-
-    const formularioVivienda =
-            el("formulario-vivienda");
-
-    const formularioResena =
-            el("formulario-resena");
-
+    const usuarioAdmin = el("usuario-admin");
+    const contrasenaAdmin = el("contrasena-admin");
+    const formularioVivienda = el("formulario-vivienda");
+    const formularioResena = el("formulario-resena");
     let viviendaEnEdicion = null;
-
     let viviendaSeleccionada = null;
-
     let peticionDetalle = 0;
 
-    // ======================================
-    // MENSAJES DE ESTADO
-    // ======================================
-
     function estado(elemento, mensaje, tipo) {
-
         elemento.textContent = mensaje || "";
-
-        elemento.className =
-                "estado" + (tipo ? " " + tipo : "");
+        elemento.className = "estado" + (tipo ? " " + tipo : "");
     }
 
     function mensajeError(error) {
-
         if (error instanceof TypeError) {
-
-            return "No fue posible comunicarse con "
-                 + "el servidor. Comprueba que Tomcat "
-                 + "esté iniciado e inténtalo nuevamente.";
+            return "No fue posible comunicarse con el servidor. Comprueba que Tomcat esté iniciado e inténtalo nuevamente.";
         }
-
-        return error.message
-                || "Ocurrió un error inesperado.";
+        return error.message || "Ocurrió un error inesperado.";
     }
 
-    // ======================================
-    // PETICIONES HTTP
-    // ======================================
-
     async function solicitar(url, opciones) {
-
-        const respuesta =
-                await fetch(url, opciones || {});
-
+        const respuesta = await fetch(url, opciones || {});
         const texto = await respuesta.text();
-
         let datos = null;
-
         if (texto) {
-
-            try {
-                datos = JSON.parse(texto);
-
-            } catch (_) {
-                datos = null;
-            }
+            try { datos = JSON.parse(texto); }
+            catch (_) { datos = null; }
         }
-
         if (!respuesta.ok) {
-
-            let mensaje =
-                    datos && datos.error
-                    ? datos.error
-                    : "La solicitud no pudo completarse "
-                    + "(HTTP " + respuesta.status + ").";
-
-            if (respuesta.status === 401) {
-                mensaje += " Introduce la clave administrativa.";
-            }
-
-            if (respuesta.status === 403) {
-                mensaje += " Comprueba la clave administrativa.";
-            }
-
-            if (respuesta.status === 409) {
-                mensaje += " La vivienda no se puede eliminar "
-                        + "mientras tenga reseñas.";
-            }
-
-            if (respuesta.status === 503) {
-                mensaje += " Comprueba la configuración de Tomcat.";
-            }
-
+            let mensaje = datos && datos.error ? datos.error :
+                    "La solicitud no pudo completarse (HTTP " + respuesta.status + ").";
+            if (respuesta.status === 401) mensaje += " Comprueba el usuario y la contraseña.";
+            if (respuesta.status === 403) mensaje += " Este usuario no tiene permisos de ADMIN.";
+            if (respuesta.status === 409) mensaje += " La vivienda no se puede eliminar mientras tenga reseñas.";
+            if (respuesta.status === 503) mensaje += " Comprueba la configuración de Tomcat.";
             throw new Error(mensaje);
         }
-
-        if (respuesta.status !== 204
-                && texto
-                && datos === null) {
-
-            throw new Error(
-                    "El servidor devolvió una respuesta "
-                    + "que no es JSON válido."
-            );
+        if (respuesta.status !== 204 && texto && datos === null) {
+            throw new Error("El servidor devolvió una respuesta que no es JSON válido.");
         }
-
         return datos;
     }
 
-    // ======================================
-    // CREAR ELEMENTOS SEGUROS
-    // ======================================
-
     function textoSeguro(etiqueta, contenido, clase) {
-
-        const nodo =
-                document.createElement(etiqueta);
-
-        nodo.textContent =
-                contenido == null
-                ? ""
-                : String(contenido);
-
-        if (clase) {
-            nodo.className = clase;
-        }
-
+        const nodo = document.createElement(etiqueta);
+        nodo.textContent = contenido == null ? "" : String(contenido);
+        if (clase) nodo.className = clase;
         return nodo;
     }
 
     function boton(etiqueta, accion, clase) {
-
-        const nodo =
-                document.createElement("button");
-
+        const nodo = document.createElement("button");
         nodo.type = "button";
-
         nodo.textContent = etiqueta;
-
-        if (clase) {
-            nodo.className = clase;
-        }
-
+        if (clase) nodo.className = clase;
         nodo.addEventListener("click", accion);
-
         return nodo;
     }
 
     function precio(valor) {
-
         const numero = Number(valor);
-
-        return Number.isFinite(numero)
-                ? new Intl.NumberFormat(
-                        "en-US",
-                        {
-                            style: "currency",
-                            currency: "USD"
-                        }
-                ).format(numero)
-                : "No indicado";
+        return Number.isFinite(numero) ?
+                new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(numero) : "No indicado";
     }
 
     function apiVivienda(id) {
-
-        return BASE + "/"
-                + encodeURIComponent(String(id));
+        return BASE + "/" + encodeURIComponent(String(id));
     }
 
-    // ======================================
-    // MOSTRAR / OCULTAR ADMINISTRACION
-    // ======================================
-
     function administracionVisible() {
-
         return !panelAdmin.classList.contains("oculto");
     }
 
     function mostrarAdministracion() {
-
         panelAdmin.classList.remove("oculto");
-
-        el("alternar-admin")
-                .setAttribute("aria-expanded", "true");
-
-        el("alternar-admin").textContent =
-                "Ocultar administración";
+        el("alternar-admin").setAttribute("aria-expanded", "true");
+        el("alternar-admin").textContent = "Ocultar administración";
     }
 
     function ocultarAdministracion() {
-
         panelAdmin.classList.add("oculto");
-
-        el("alternar-admin")
-                .setAttribute("aria-expanded", "false");
-
-        el("alternar-admin").textContent =
-                "Administrar viviendas";
-
-        clave.value = "";
+        el("alternar-admin").setAttribute("aria-expanded", "false");
+        el("alternar-admin").textContent = "Administrar viviendas";
+        contrasenaAdmin.value = "";
+        usuarioAdmin.value = "admin";
     }
-
-    // ======================================
-    // GET: LISTAR VIVIENDAS
-    // ======================================
 
     async function cargarViviendas() {
-
-        estado(
-                el("estado-listado"),
-                "Cargando viviendas..."
-        );
-
+        estado(el("estado-listado"), "Cargando viviendas...");
         try {
-
             const viviendas = await solicitar(BASE);
-
-            if (!Array.isArray(viviendas)) {
-
-                throw new Error(
-                        "El servidor no devolvió "
-                        + "una lista de viviendas."
-                );
-            }
-
+            if (!Array.isArray(viviendas)) throw new Error("El servidor no devolvió una lista de viviendas.");
             lista.replaceChildren();
-
-            el("contador").textContent =
-                    "Viviendas encontradas: "
-                    + viviendas.length;
-
+            el("contador").textContent = "Viviendas encontradas: " + viviendas.length;
             for (const v of viviendas) {
-
-                const tarjeta =
-                        document.createElement("article");
-
+                const tarjeta = document.createElement("article");
                 tarjeta.className = "tarjeta";
-
-                tarjeta.appendChild(
-                        textoSeguro("h3", v.titulo)
-                );
-
-                tarjeta.appendChild(
-                        textoSeguro(
-                                "p",
-                                [
-                                    v.tipo,
-                                    v.zona,
-                                    precio(v.precio)
-                                ].join(" | ")
-                        )
-                );
-
-                const acciones =
-                        document.createElement("div");
-
-                acciones.className =
-                        "botones-tarjeta";
-
-                // Consultar detalle.
-                acciones.appendChild(
-                        boton(
-                                "Ver detalle y reseñas",
-                                () => verDetalle(v.id),
-                                "pequeno"
-                        )
-                );
-
-                // Botones administrativos.
+                tarjeta.appendChild(textoSeguro("h3", v.titulo));
+                tarjeta.appendChild(textoSeguro("p", [v.tipo, v.zona, precio(v.precio)].join(" | ")));
+                const acciones = document.createElement("div");
+                acciones.className = "botones-tarjeta";
+                acciones.appendChild(boton("Ver detalle y reseñas", () => verDetalle(v.id), "pequeno"));
                 if (administracionVisible()) {
-
-                    acciones.appendChild(
-                            boton(
-                                    "Editar",
-                                    () => prepararEdicion(v.id),
-                                    "secundario pequeno"
-                            )
-                    );
-
-                    acciones.appendChild(
-                            boton(
-                                    "Eliminar",
-                                    () => eliminarVivienda(
-                                            v.id,
-                                            v.titulo
-                                    ),
-                                    "peligro pequeno"
-                            )
-                    );
+                    acciones.appendChild(boton("Editar", () => prepararEdicion(v.id), "secundario pequeno"));
+                    acciones.appendChild(boton("Eliminar", () => eliminarVivienda(v.id, v.titulo), "peligro pequeno"));
                 }
-
                 tarjeta.appendChild(acciones);
-
                 lista.appendChild(tarjeta);
             }
-
-            if (viviendas.length === 0) {
-
-                lista.appendChild(
-                        textoSeguro(
-                                "p",
-                                "No hay viviendas registradas."
-                        )
-                );
-            }
-
+            if (viviendas.length === 0) lista.appendChild(textoSeguro("p", "No hay viviendas registradas."));
             estado(el("estado-listado"), "");
-
         } catch (error) {
-
             lista.replaceChildren();
-
             el("contador").textContent = "";
-
-            estado(
-                    el("estado-listado"),
-                    mensajeError(error),
-                    "error"
-            );
+            estado(el("estado-listado"), mensajeError(error), "error");
         }
     }
-
-    // ======================================
-    // GET: DETALLE DE UNA VIVIENDA
-    // ======================================
 
     async function verDetalle(id) {
-
-        const solicitudActual =
-                ++peticionDetalle;
-
+        const solicitudActual = ++peticionDetalle;
         viviendaSeleccionada = id;
-
         panelDetalle.classList.remove("oculto");
-
-        el("detalle-titulo").textContent =
-                "Detalle de vivienda";
-
+        el("detalle-titulo").textContent = "Detalle de vivienda";
         el("detalle-datos").textContent = "";
-
         el("detalle-descripcion").textContent = "";
-
         el("resenas").replaceChildren();
-
         formularioResena.reset();
-
         estado(el("estado-resena"), "");
-
-        estado(
-                el("estado-detalle"),
-                "Cargando información..."
-        );
-
-        panelDetalle.scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-        });
-
+        estado(el("estado-detalle"), "Cargando información...");
+        panelDetalle.scrollIntoView({ behavior: "smooth", block: "start" });
         try {
-
-            const v = await solicitar(
-                    apiVivienda(id)
-            );
-
-            if (solicitudActual !== peticionDetalle) {
-                return;
-            }
-
-            el("detalle-titulo").textContent =
-                    v.titulo;
-
-            el("detalle-datos").textContent =
-                    "Dirección: " + v.direccion
-                    + " | Zona: " + v.zona
-                    + " | Habitaciones: " + v.habitaciones
-                    + " | Precio: " + precio(v.precio);
-
-            el("detalle-descripcion").textContent =
-                    v.descripcion || "Sin descripción.";
-
+            const v = await solicitar(apiVivienda(id));
+            if (solicitudActual !== peticionDetalle) return;
+            el("detalle-titulo").textContent = v.titulo;
+            el("detalle-datos").textContent = "Dirección: " + v.direccion +
+                    " | Zona: " + v.zona + " | Habitaciones: " + v.habitaciones +
+                    " | Precio: " + precio(v.precio);
+            el("detalle-descripcion").textContent = v.descripcion || "Sin descripción.";
             estado(el("estado-detalle"), "");
-
-            await cargarResenas(
-                    id,
-                    solicitudActual
-            );
-
+            await cargarResenas(id, solicitudActual);
         } catch (error) {
-
-            if (solicitudActual === peticionDetalle) {
-
-                estado(
-                        el("estado-detalle"),
-                        mensajeError(error),
-                        "error"
-                );
-            }
+            if (solicitudActual === peticionDetalle) estado(el("estado-detalle"), mensajeError(error), "error");
         }
     }
-
-    // ======================================
-    // GET: LISTAR RESENAS
-    // ======================================
 
     async function cargarResenas(id, solicitudActual) {
-
         const contenedor = el("resenas");
-
-        contenedor.replaceChildren(
-                textoSeguro("p", "Cargando reseñas...")
-        );
-
+        contenedor.replaceChildren(textoSeguro("p", "Cargando reseñas..."));
         try {
-
-            const resenas = await solicitar(
-                    apiVivienda(id) + "/resenas"
-            );
-
-            if (solicitudActual !== peticionDetalle
-                    || viviendaSeleccionada !== id) {
-                return;
-            }
-
+            const resenas = await solicitar(apiVivienda(id) + "/resenas");
+            if (solicitudActual !== peticionDetalle || viviendaSeleccionada !== id) return;
             contenedor.replaceChildren();
-
-            if (!Array.isArray(resenas)
-                    || resenas.length === 0) {
-
-                contenedor.appendChild(
-                        textoSeguro(
-                                "p",
-                                "Todavía no hay reseñas "
-                                + "para esta vivienda."
-                        )
-                );
-
+            if (!Array.isArray(resenas) || resenas.length === 0) {
+                contenedor.appendChild(textoSeguro("p", "Todavía no hay reseñas para esta vivienda."));
                 return;
             }
-
             for (const r of resenas) {
-
-                const bloque =
-                        document.createElement("div");
-
+                const bloque = document.createElement("div");
                 bloque.className = "resena";
-
-                bloque.appendChild(
-                        textoSeguro(
-                                "strong",
-                                r.autor
-                                + " ("
-                                + r.calificacion
-                                + "/5)"
-                        )
-                );
-
-                bloque.appendChild(
-                        textoSeguro(
-                                "p",
-                                r.comentario
-                        )
-                );
-
-                if (r.fecha) {
-
-                    bloque.appendChild(
-                            textoSeguro(
-                                    "small",
-                                    "Fecha: " + r.fecha
-                            )
-                    );
-                }
-
+                bloque.appendChild(textoSeguro("strong", r.autor + " (" + r.calificacion + "/5)"));
+                bloque.appendChild(textoSeguro("p", r.comentario));
+                if (r.fecha) bloque.appendChild(textoSeguro("small", "Fecha: " + r.fecha));
                 contenedor.appendChild(bloque);
             }
-
         } catch (error) {
-
             if (solicitudActual === peticionDetalle) {
-
-                contenedor.replaceChildren(
-                        textoSeguro(
-                                "p",
-                                mensajeError(error)
-                        )
-                );
+                contenedor.replaceChildren(textoSeguro("p", mensajeError(error)));
             }
         }
     }
-
-    // ======================================
-    // POST: PUBLICAR RESENA
-    // ======================================
 
     async function publicarResena(evento) {
-
         evento.preventDefault();
-
-        if (viviendaSeleccionada == null
-                || !formularioResena.reportValidity()) {
-            return;
-        }
-
+        if (viviendaSeleccionada == null || !formularioResena.reportValidity()) return;
         const id = viviendaSeleccionada;
-
         const enviar = el("guardar-resena");
-
         enviar.disabled = true;
-
-        estado(
-                el("estado-resena"),
-                "Registrando reseña..."
-        );
-
+        estado(el("estado-resena"), "Registrando reseña...");
         try {
-
             const datos = {
-
                 autor: el("r-autor").value.trim(),
-
-                calificacion: Number(
-                        el("r-calificacion").value
-                ),
-
-                comentario:
-                        el("r-comentario").value.trim()
+                calificacion: Number(el("r-calificacion").value),
+                comentario: el("r-comentario").value.trim()
             };
-
-            await solicitar(
-                    apiVivienda(id) + "/resenas",
-                    {
-                        method: "POST",
-
-                        headers: {
-                            "Content-Type": "application/json",
-                            "Accept": "application/json"
-                        },
-
-                        body: JSON.stringify(datos)
-                    }
-            );
-
+            await solicitar(apiVivienda(id) + "/resenas", {
+                method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                body: JSON.stringify(datos)
+            });
             if (viviendaSeleccionada === id) {
-
                 formularioResena.reset();
-
-                estado(
-                        el("estado-resena"),
-                        "Reseña registrada correctamente.",
-                        "exito"
-                );
-
-                await cargarResenas(
-                        id,
-                        peticionDetalle
-                );
+                estado(el("estado-resena"), "Reseña registrada correctamente.", "exito");
+                await cargarResenas(id, peticionDetalle);
             }
-
         } catch (error) {
-
-            estado(
-                    el("estado-resena"),
-                    mensajeError(error),
-                    "error"
-            );
-
+            estado(el("estado-resena"), mensajeError(error), "error");
         } finally {
-
             enviar.disabled = false;
-        }
-    }
-
-    // ======================================
-    // NUEVA VIVIENDA / CANCELAR EDICION
-    // ======================================
-
-    function quitarOpcionesTemporales() {
-
-        const selector = el("v-disponible");
-
-        for (const opcion of selector.querySelectorAll(
-                "option[data-temporal]"
-        )) {
-            opcion.remove();
         }
     }
 
     function nuevaVivienda() {
-
         quitarOpcionesTemporales();
-
         viviendaEnEdicion = null;
-
         formularioVivienda.reset();
-
         el("v-disponible").value = "true";
-
-        el("titulo-formulario").textContent =
-                "Agregar vivienda";
-
-        el("guardar-vivienda").textContent =
-                "Registrar vivienda";
-
-        el("ayuda-edicion").textContent =
-                "Completa los datos de la nueva vivienda.";
-
+        el("titulo-formulario").textContent = "Agregar vivienda";
+        el("guardar-vivienda").textContent = "Registrar vivienda";
+        el("ayuda-edicion").textContent = "Completa los datos de la nueva vivienda.";
         el("aviso-disponibilidad").textContent = "";
-
         estado(el("estado-admin"), "");
     }
 
-    // ======================================
-    // PREPARAR FORMULARIO DE EDICION
-    // ======================================
-
     async function prepararEdicion(id) {
-
         mostrarAdministracion();
-
-        estado(
-                el("estado-admin"),
-                "Cargando vivienda para editar..."
-        );
-
+        estado(el("estado-admin"), "Cargando vivienda para editar...");
         try {
-
-            const v = await solicitar(
-                    apiVivienda(id)
-            );
-
+            const v = await solicitar(apiVivienda(id));
             viviendaEnEdicion = id;
-
-            el("v-titulo").value =
-                    v.titulo || "";
-
-            el("v-tipo").value =
-                    v.tipo || "";
-
-            el("v-direccion").value =
-                    v.direccion || "";
-
-            el("v-zona").value =
-                    v.zona || "";
-
-            el("v-precio").value =
-                    v.precio;
-
-            el("v-habitaciones").value =
-                    v.habitaciones;
-
-            el("v-descripcion").value =
-                    v.descripcion || "";
-
-            // GET no devuelve el campo disponible.
-            // Por seguridad, debe elegirse manualmente.
-
-            const selector =
-                    el("v-disponible");
-
+            el("v-titulo").value = v.titulo || "";
+            el("v-tipo").value = v.tipo || "";
+            el("v-direccion").value = v.direccion || "";
+            el("v-zona").value = v.zona || "";
+            el("v-precio").value = v.precio;
+            el("v-habitaciones").value = v.habitaciones;
+            el("v-descripcion").value = v.descripcion || "";
+            // GET no incluye disponible: exigir selección explícita.
+            const selector = el("v-disponible");
             quitarOpcionesTemporales();
-
-            el("titulo-formulario").textContent =
-                    "Editar vivienda #" + id;
-
-            el("guardar-vivienda").textContent =
-                    "Guardar cambios";
-
-            el("ayuda-edicion").textContent =
-                    "Modifica los campos necesarios "
-                    + "y confirma la disponibilidad "
-                    + "antes de guardar.";
-
-            el("aviso-disponibilidad").textContent =
-                    "Importante: la API no devuelve "
-                    + "la disponibilidad actual. "
-                    + "Selecciona expresamente "
-                    + "Disponible o No disponible.";
-
-            const opcion =
-                    document.createElement("option");
-
-            opcion.value = "";
-
-            opcion.textContent =
-                    "Selecciona la disponibilidad";
-
-            opcion.dataset.temporal = "1";
-
-            selector.prepend(opcion);
-
+            el("titulo-formulario").textContent = "Editar vivienda #" + id;
+            el("guardar-vivienda").textContent = "Guardar cambios";
+            el("ayuda-edicion").textContent = "Modifica los campos necesarios y confirma la disponibilidad antes de guardar.";
+            el("aviso-disponibilidad").textContent = "Importante: la API no devuelve la disponibilidad actual. Selecciona expresamente Disponible o No disponible.";
+            // Mantener opción vacía hasta la elección del usuario.
+            selector.insertAdjacentHTML("afterbegin", "<option value=\"\" data-temporal=\"1\">Selecciona la disponibilidad</option>");
             selector.value = "";
-
             estado(el("estado-admin"), "");
-
-            panelAdmin.scrollIntoView({
-                behavior: "smooth",
-                block: "start"
-            });
-
+            panelAdmin.scrollIntoView({ behavior: "smooth", block: "start" });
         } catch (error) {
-
-            estado(
-                    el("estado-admin"),
-                    mensajeError(error),
-                    "error"
-            );
+            estado(el("estado-admin"), mensajeError(error), "error");
         }
     }
 
-    // ======================================
-    // LEER LOS DATOS DEL FORMULARIO
-    // ======================================
+    function quitarOpcionesTemporales() {
+        for (const opcion of el("v-disponible").querySelectorAll("option[data-temporal]")) opcion.remove();
+    }
 
     function leerFormularioVivienda() {
-
         return {
-
             titulo: el("v-titulo").value.trim(),
-
             tipo: el("v-tipo").value.trim(),
-
             direccion: el("v-direccion").value.trim(),
-
             zona: el("v-zona").value.trim(),
-
-            precio: Number(
-                    el("v-precio").value
-            ),
-
-            habitaciones: Number(
-                    el("v-habitaciones").value
-            ),
-
-            descripcion:
-                    el("v-descripcion").value.trim(),
-
-            disponible:
-                    el("v-disponible").value === "true"
-
+            precio: Number(el("v-precio").value),
+            habitaciones: Number(el("v-habitaciones").value),
+            descripcion: el("v-descripcion").value.trim(),
+            disponible: el("v-disponible").value === "true"
         };
     }
 
-    // ======================================
-    // OBTENER CLAVE ADMINISTRATIVA
-    // ======================================
-
-    function obtenerClave() {
-
-        const valor = clave.value;
-
-        if (!valor) {
-
-            throw new Error(
-                    "Introduce la clave administrativa "
-                    + "para continuar."
-            );
+    function encabezadoAutorizacion() {
+        const usuario = usuarioAdmin.value.trim();
+        const contrasena = contrasenaAdmin.value;
+        if (!usuario || !contrasena) {
+            throw new Error("Introduce el usuario y su contraseña para continuar.");
         }
-
-        return valor;
+        if (usuario.includes(":")) {
+            throw new Error("El nombre de usuario no puede contener dos puntos.");
+        }
+        // El servidor interpreta las credenciales Basic como UTF-8.
+        // TextEncoder evita errores con caracteres no ASCII.
+        const bytes = new TextEncoder().encode(usuario + ":" + contrasena);
+        let binario = "";
+        for (const byte of bytes) binario += String.fromCharCode(byte);
+        return "Basic " + btoa(binario);
     }
 
-    // ======================================
-    // POST: AGREGAR VIVIENDA
-    // PUT: ACTUALIZAR VIVIENDA
-    // ======================================
-
     async function guardarVivienda(evento) {
-
         evento.preventDefault();
-
-        if (!formularioVivienda.reportValidity()) {
-            return;
-        }
-
-        const enviar =
-                el("guardar-vivienda");
-
+        if (!formularioVivienda.reportValidity()) return;
+        const enviar = el("guardar-vivienda");
         try {
-
-            const llave = obtenerClave();
-
-            const datos =
-                    leerFormularioVivienda();
-
-            if (!Number.isFinite(datos.precio)
-                    || datos.precio <= 0
-                    || datos.precio > 99999999.99
-                    || !Number.isInteger(datos.habitaciones)
-                    || datos.habitaciones < 1
-                    || datos.habitaciones > 100) {
-
-                throw new Error(
-                        "Comprueba el precio y "
-                        + "el número de habitaciones."
-                );
+            const autorizacion = encabezadoAutorizacion();
+            const datos = leerFormularioVivienda();
+            if (!Number.isFinite(datos.precio) || datos.precio <= 0 || datos.precio > 99999999.99 ||
+                    !Number.isInteger(datos.habitaciones) || datos.habitaciones < 1 || datos.habitaciones > 100) {
+                throw new Error("Comprueba el precio y el número de habitaciones.");
             }
-
-            const editando =
-                    viviendaEnEdicion !== null;
-
+            const editando = viviendaEnEdicion !== null;
             enviar.disabled = true;
-
-            estado(
-                    el("estado-admin"),
-                    editando
-                    ? "Guardando cambios..."
-                    : "Registrando vivienda..."
-            );
-
-            const resultado = await solicitar(
-                    editando
-                    ? apiVivienda(viviendaEnEdicion)
-                    : BASE,
-                    {
-                        method:
-                                editando ? "PUT" : "POST",
-
-                        headers: {
-                            "Content-Type": "application/json",
-                            "Accept": "application/json",
-                            "X-API-Key": llave
-                        },
-
-                        body: JSON.stringify(datos)
-                    }
-            );
-
-            const idGuardado =
-                    editando
-                    ? viviendaEnEdicion
-                    : resultado && resultado.id;
-
+            estado(el("estado-admin"), editando ? "Guardando cambios..." : "Registrando vivienda...");
+            const resultado = await solicitar(editando ? apiVivienda(viviendaEnEdicion) : BASE, {
+                method: editando ? "PUT" : "POST",
+                headers: { "Content-Type": "application/json", "Accept": "application/json", "Authorization": autorizacion },
+                body: JSON.stringify(datos)
+            });
+            const idGuardado = editando ? viviendaEnEdicion : resultado && resultado.id;
             nuevaVivienda();
-
-            estado(
-                    el("estado-admin"),
-                    (
-                        editando
-                        ? "Vivienda actualizada"
-                        : "Vivienda registrada"
-                    )
-                    + (
-                        idGuardado
-                        ? " (ID " + idGuardado + ")"
-                        : ""
-                    )
-                    + ".",
-                    "exito"
-            );
-
+            estado(el("estado-admin"), (editando ? "Vivienda actualizada" : "Vivienda registrada") +
+                    (idGuardado ? " (ID " + idGuardado + ")" : "") + ".", "exito");
             ++peticionDetalle;
-
             viviendaSeleccionada = null;
-
             panelDetalle.classList.add("oculto");
-
             await cargarViviendas();
-
         } catch (error) {
-
-            estado(
-                    el("estado-admin"),
-                    mensajeError(error),
-                    "error"
-            );
-
+            estado(el("estado-admin"), mensajeError(error), "error");
         } finally {
-
             enviar.disabled = false;
         }
     }
 
-    // ======================================
-    // DELETE: ELIMINAR VIVIENDA
-    // ======================================
-
     async function eliminarVivienda(id, titulo) {
-
-        let llave;
-
+        let autorizacion;
+        try { autorizacion = encabezadoAutorizacion(); }
+        catch (error) { estado(el("estado-admin"), mensajeError(error), "error"); panelAdmin.scrollIntoView({behavior:"smooth"}); return; }
+        if (!window.confirm("¿Eliminar la vivienda #" + id + " («" + titulo + "»)? Esta acción no se puede deshacer.")) return;
+        estado(el("estado-admin"), "Intentando eliminar la vivienda #" + id + "...");
         try {
-
-            llave = obtenerClave();
-
-        } catch (error) {
-
-            estado(
-                    el("estado-admin"),
-                    mensajeError(error),
-                    "error"
-            );
-
-            panelAdmin.scrollIntoView({
-                behavior: "smooth"
-            });
-
-            return;
-        }
-
-        const confirmacion = window.confirm(
-                "¿Eliminar la vivienda #"
-                + id
-                + " («"
-                + titulo
-                + "»)? "
-                + "Esta acción no se puede deshacer."
-        );
-
-        if (!confirmacion) {
-            return;
-        }
-
-        estado(
-                el("estado-admin"),
-                "Intentando eliminar la vivienda #"
-                + id + "..."
-        );
-
-        try {
-
-            await solicitar(
-                    apiVivienda(id),
-                    {
-                        method: "DELETE",
-
-                        headers: {
-                            "Accept": "application/json",
-                            "X-API-Key": llave
-                        }
-                    }
-            );
-
-            if (viviendaEnEdicion === id) {
-                nuevaVivienda();
-            }
-
+            await solicitar(apiVivienda(id), { method: "DELETE", headers: { "Accept": "application/json", "Authorization": autorizacion } });
+            if (viviendaEnEdicion === id) nuevaVivienda();
             if (viviendaSeleccionada === id) {
-
                 ++peticionDetalle;
-
                 viviendaSeleccionada = null;
-
                 panelDetalle.classList.add("oculto");
             }
-
-            estado(
-                    el("estado-admin"),
-                    "Vivienda #" + id
-                    + " eliminada correctamente.",
-                    "exito"
-            );
-
+            estado(el("estado-admin"), "Vivienda #" + id + " eliminada correctamente.", "exito");
             await cargarViviendas();
-
         } catch (error) {
-
-            estado(
-                    el("estado-admin"),
-                    mensajeError(error),
-                    "error"
-            );
+            estado(el("estado-admin"), mensajeError(error), "error");
         }
-
-        panelAdmin.scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-        });
+        panelAdmin.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
-    // ======================================
-    // EVENTOS DE LOS BOTONES
-    // ======================================
-
-    el("actualizar").addEventListener(
-            "click",
-            cargarViviendas
-    );
-
-    el("alternar-admin").addEventListener(
-            "click",
-            async () => {
-
-                if (administracionVisible()) {
-
-                    ocultarAdministracion();
-
-                } else {
-
-                    mostrarAdministracion();
-                }
-
-                await cargarViviendas();
-            }
-    );
-
-    el("limpiar-clave").addEventListener(
-            "click",
-            () => {
-
-                clave.value = "";
-
-                clave.focus();
-            }
-    );
-
-    el("nueva-vivienda").addEventListener(
-            "click",
-            nuevaVivienda
-    );
-
-    el("cerrar-detalle").addEventListener(
-            "click",
-            () => {
-
-                ++peticionDetalle;
-
-                viviendaSeleccionada = null;
-
-                panelDetalle.classList.add("oculto");
-            }
-    );
-
-    formularioVivienda.addEventListener(
-            "submit",
-            guardarVivienda
-    );
-
-    formularioResena.addEventListener(
-            "submit",
-            publicarResena
-    );
-
-    el("v-disponible").addEventListener(
-            "change",
-            () => {
-
-                if (el("v-disponible").value) {
-
-                    quitarOpcionesTemporales();
-                }
-            }
-    );
-
-    // ======================================
-    // CARGA INICIAL
-    // ======================================
-
+    el("actualizar").addEventListener("click", cargarViviendas);
+    el("alternar-admin").addEventListener("click", async () => {
+        if (administracionVisible()) ocultarAdministracion();
+        else mostrarAdministracion();
+        await cargarViviendas();
+    });
+    el("limpiar-credenciales").addEventListener("click", () => {
+        contrasenaAdmin.value = "";
+        usuarioAdmin.value = "admin";
+        contrasenaAdmin.focus();
+    });
+    el("nueva-vivienda").addEventListener("click", nuevaVivienda);
+    el("cerrar-detalle").addEventListener("click", () => {
+        ++peticionDetalle;
+        viviendaSeleccionada = null;
+        panelDetalle.classList.add("oculto");
+    });
+    formularioVivienda.addEventListener("submit", guardarVivienda);
+    formularioResena.addEventListener("submit", publicarResena);
+    el("v-disponible").addEventListener("change", () => {
+        if (el("v-disponible").value) quitarOpcionesTemporales();
+    });
     cargarViviendas();
-
 })();
 </script>
-
 </body>
 </html>
