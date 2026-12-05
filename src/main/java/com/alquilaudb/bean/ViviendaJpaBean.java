@@ -146,14 +146,23 @@ public class ViviendaJpaBean implements Serializable {
         return CsrfVivienda.obtenerToken(req);
     }
 
-    /** Solo devuelve un entero positivo; no refleja parametros arbitrarios. */
+    /**
+     * Muestra el identificador de la confirmacion tanto en GET como en POST.
+     * En el GET llega como "id" en la URL; al enviar el formulario JSF,
+     * el parametro de la URL puede desaparecer y se conserva "idEliminar".
+     * La autorizacion y la validacion CSRF se hacen en eliminar(), no aqui.
+     */
     public String getIdParaEliminar() {
         FacesContext faces = FacesContext.getCurrentInstance();
         if (faces == null) {
             return "";
         }
-        String idTexto = faces.getExternalContext().getRequestParameterMap()
-                .get("id");
+        java.util.Map<String, String> parametros = faces.getExternalContext()
+                .getRequestParameterMap();
+        String idTexto = parametros.get("id");
+        if (idTexto == null || idTexto.trim().isEmpty()) {
+            idTexto = parametros.get("idEliminar");
+        }
         try {
             int id = Integer.parseInt(idTexto);
             return id > 0 ? Integer.toString(id) : "";
