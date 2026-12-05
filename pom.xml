@@ -1,105 +1,132 @@
-<project xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-<modelVersion>4.0.0</modelVersion>
-<groupId>com.mycompany</groupId>
-<artifactId>AlquilaUDB</artifactId>
-<version>1.0-SNAPSHOT</version>
-<packaging>war</packaging>
-<name>AlquilaUDB</name>
-<properties>
-<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-<maven.compiler.source>11</maven.compiler.source>
-<maven.compiler.target>11</maven.compiler.target>
-<jersey.version>2.48</jersey.version>
-<spring.version>5.3.39</spring.version>
-<spring-security.version>5.8.16</spring-security.version>
-</properties>
-<dependencies>
-<!-- Base de datos MySQL -->
-<dependency>
-<groupId>com.mysql</groupId>
-<artifactId>mysql-connector-j</artifactId>
-<version>8.0.33</version>
-</dependency>
-<!-- API Java EE 8 / javax, compatible con Tomcat 9 -->
-<dependency>
-<groupId>javax</groupId>
-<artifactId>javaee-web-api</artifactId>
-<version>8.0.1</version>
-<scope>provided</scope>
-</dependency>
-<!-- JSP y JSTL de la Fase I -->
-<dependency>
-<groupId>javax.servlet</groupId>
-<artifactId>jstl</artifactId>
-<version>1.2</version>
-</dependency>
-<!-- JSF y CDI de la Fase II -->
-<dependency>
-<groupId>org.glassfish</groupId>
-<artifactId>javax.faces</artifactId>
-<version>2.3.9</version>
-</dependency>
-<dependency>
-<groupId>org.jboss.weld.servlet</groupId>
-<artifactId>weld-servlet-shaded</artifactId>
-<version>3.1.9.Final</version>
-</dependency>
-<dependency>
-<groupId>org.hibernate</groupId>
-<artifactId>hibernate-core</artifactId>
-<version>5.6.15.Final</version>
-</dependency>
-<!-- Jersey/JAX-RS de la Fase III -->
-<dependency>
-<groupId>org.glassfish.jersey.containers</groupId>
-<artifactId>jersey-container-servlet</artifactId>
-<version>${jersey.version}</version>
-</dependency>
-<dependency>
-<groupId>org.glassfish.jersey.inject</groupId>
-<artifactId>jersey-hk2</artifactId>
-<version>${jersey.version}</version>
-</dependency>
-<dependency>
-<groupId>org.glassfish.jersey.media</groupId>
-<artifactId>jersey-media-json-jackson</artifactId>
-<version>${jersey.version}</version>
-</dependency>
-<!-- Spring IoC / @Service de la Fase IV -->
-<dependency>
-<groupId>org.springframework</groupId>
-<artifactId>spring-context</artifactId>
-<version>${spring.version}</version>
-</dependency>
-<!--
- Spring Security Core: autenticacion y roles para la API Jersey 
--->
-<dependency>
-<groupId>org.springframework.security</groupId>
-<artifactId>spring-security-core</artifactId>
-<version>${spring-security.version}</version>
-</dependency>
-</dependencies>
-<build>
-<plugins>
-<plugin>
-<groupId>org.apache.maven.plugins</groupId>
-<artifactId>maven-compiler-plugin</artifactId>
-<version>3.11.0</version>
-<configuration>
-<source>11</source>
-<target>11</target>
-<encoding>UTF-8</encoding>
-</configuration>
-</plugin>
-<plugin>
-<groupId>org.apache.maven.plugins</groupId>
-<artifactId>maven-war-plugin</artifactId>
-<version>3.4.0</version>
-<configuration>
-<failOnMissingWebXml>false</failOnMissingWebXml>
-</configuration>
-</plugin>
-</plugins>
-</build>
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>com.mycompany</groupId>
+    <artifactId>AlquilaUDB</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <packaging>war</packaging>
+    <name>AlquilaUDB</name>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.source>11</maven.compiler.source>
+        <maven.compiler.target>11</maven.compiler.target>
+        <jersey.version>2.48</jersey.version>
+        <spring.version>5.3.39</spring.version>
+        <spring-security.version>5.8.16</spring-security.version>
+        <junit.version>5.10.2</junit.version>
+    </properties>
+
+    <dependencies>
+        <!-- Base de datos MySQL -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>8.0.33</version>
+        </dependency>
+
+        <!-- API Java EE 8 / javax, compatible con Tomcat 9 -->
+        <dependency>
+            <groupId>javax</groupId>
+            <artifactId>javaee-web-api</artifactId>
+            <version>8.0.1</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- JSP y JSTL de la Fase I -->
+        <dependency>
+            <groupId>javax.servlet</groupId>
+            <artifactId>jstl</artifactId>
+            <version>1.2</version>
+        </dependency>
+
+        <!-- JSF y CDI de la Fase II -->
+        <dependency>
+            <groupId>org.glassfish</groupId>
+            <artifactId>javax.faces</artifactId>
+            <version>2.3.9</version>
+        </dependency>
+        <dependency>
+            <groupId>org.jboss.weld.servlet</groupId>
+            <artifactId>weld-servlet-shaded</artifactId>
+            <version>3.1.9.Final</version>
+        </dependency>
+        <dependency>
+            <groupId>org.hibernate</groupId>
+            <artifactId>hibernate-core</artifactId>
+            <version>5.6.15.Final</version>
+        </dependency>
+
+        <!-- Jersey/JAX-RS de la Fase III -->
+        <dependency>
+            <groupId>org.glassfish.jersey.containers</groupId>
+            <artifactId>jersey-container-servlet</artifactId>
+            <version>${jersey.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.jersey.inject</groupId>
+            <artifactId>jersey-hk2</artifactId>
+            <version>${jersey.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.jersey.media</groupId>
+            <artifactId>jersey-media-json-jackson</artifactId>
+            <version>${jersey.version}</version>
+        </dependency>
+
+        <!-- Spring IoC / @Service de la Fase IV -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context</artifactId>
+            <version>${spring.version}</version>
+        </dependency>
+
+        <!-- Spring Security Core: autenticacion y roles para la API Jersey -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-core</artifactId>
+            <version>${spring-security.version}</version>
+        </dependency>
+
+        <!-- JUnit 5, disponible solo para compilar y ejecutar pruebas -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.11.0</version>
+                <configuration>
+                    <source>11</source>
+                    <target>11</target>
+                    <encoding>UTF-8</encoding>
+                </configuration>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-war-plugin</artifactId>
+                <version>3.4.0</version>
+                <configuration>
+                    <failOnMissingWebXml>false</failOnMissingWebXml>
+                </configuration>
+            </plugin>
+
+            <!-- Descubre y ejecuta las pruebas JUnit 5 en la fase test -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.2.5</version>
+            </plugin>
+        </plugins>
+    </build>
 </project>
