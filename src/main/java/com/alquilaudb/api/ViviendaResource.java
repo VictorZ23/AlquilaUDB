@@ -3,6 +3,8 @@ package com.alquilaudb.api;
 import com.alquilaudb.jpa.ViviendaJpaDAO;
 import com.alquilaudb.model.Vivienda;
 import com.alquilaudb.model.Resena;
+import com.alquilaudb.spring.SpringInicioListener;
+import com.alquilaudb.spring.servicio.ReglasViviendaService;
 
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
@@ -15,6 +17,9 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import javax.enterprise.inject.spi.CDI;
+import javax.servlet.ServletContext;
+
+import org.springframework.context.ApplicationContext;
 
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
@@ -36,6 +41,10 @@ public class ViviendaResource {
 
     private static final Logger LOGGER =
             Logger.getLogger(ViviendaResource.class.getName());
+
+    // Jersey inyecta el contexto web. Spring lo inicializa nuestro listener.
+    @Context
+    private ServletContext servletContext;
 
     // ==========================================
     // GET /api/viviendas
@@ -153,6 +162,12 @@ public class ViviendaResource {
             );
         }
 
+        // Fase IV: este POST utiliza un servicio real administrado por Spring.
+        Response validacionSpring = validarConSpring(nueva);
+        if (validacionSpring != null) {
+            return validacionSpring;
+        }
+
         try {
             ViviendaJpaDAO dao = obtenerDAO();
 
@@ -229,6 +244,12 @@ public class ViviendaResource {
                     Response.Status.BAD_REQUEST,
                     ex.getMessage()
             );
+        }
+
+        // Mismas reglas de Spring antes de actualizar una vivienda.
+        Response validacionSpring = validarConSpring(datosNuevos);
+        if (validacionSpring != null) {
+            return validacionSpring;
         }
 
         try {
@@ -733,6 +754,64 @@ public class ViviendaResource {
     // ==========================================
     // METODOS AUXILIARES
     // ==========================================
+
+    // Fase IV: comprobacion de negocio mediante el bean gestionado por Spring.
+    // Jersey y CDI mantienen sus responsabilidades de las fases anteriores.
+    private Response validarConSpring(Vivienda vivienda) {
+
+        final ReglasViviendaService servicio;
+
+        try {
+            if (servletContext == null) {
+                throw new IllegalStateException(
+                        "El contexto web no esta disponible."
+                );
+            }
+
+            Object atributo = servletContext.getAttribute(
+                    SpringInicioListener.CONTEXT_ATTRIBUTE
+            );
+
+            if (!(atributo instanceof ApplicationContext)) {
+                throw new IllegalStateException(
+                        "El contexto de Spring no esta disponible."
+                );
+            }
+
+            ApplicationContext contextoSpring =
+                    (ApplicationContext) atributo;
+
+            servicio = contextoSpring.getBean(
+                    ReglasViviendaService.class
+            );
+
+        } catch (RuntimeException ex) {
+            LOGGER.log(
+                    Level.SEVERE,
+                    "No se pudo obtener el servicio Spring",
+                    ex
+            );
+
+            return error(
+                    Response.Status.SERVICE_UNAVAILABLE,
+                    "El servicio de validacion no esta disponible."
+            );
+        }
+
+        if (!servicio.datosValidos(
+                vivienda.getPrecio(),
+                vivienda.getHabitaciones())) {
+
+            return error(
+                    Response.Status.BAD_REQUEST,
+                    "El precio debe ser positivo y debe existir "
+                    + "al menos una habitacion."
+            );
+        }
+
+        LOGGER.info("ReglasViviendaService (Spring): validacion correcta.");
+        return null;
+    }
 
     private ViviendaJpaDAO obtenerDAO() {
 
