@@ -2,6 +2,7 @@ package com.alquilaudb.bean;
 
 import com.alquilaudb.jpa.ViviendaJpaDAO;
 import com.alquilaudb.model.Vivienda;
+import com.alquilaudb.seguridad.CsrfVivienda;
 import com.alquilaudb.spring.SpringInicioListener;
 import com.alquilaudb.spring.servicio.AutenticacionSpringService;
 import java.io.Serializable;
@@ -71,6 +72,15 @@ public class ViviendaJpaBean implements Serializable {
             return null;
         }
 
+        HttpServletRequest req = (HttpServletRequest)
+                FacesContext.getCurrentInstance().getExternalContext().getRequest();
+        if (!"POST".equalsIgnoreCase(req.getMethod())
+                || !CsrfVivienda.tokenValido(req)) {
+            mostrarError("Solicitud rechazada: falta un token CSRF valido.");
+            viviendas = null;
+            return null;
+        }
+
         try {
             viviendaJpaDAO.eliminar(id);
             return "/viviendas-jpa.xhtml?faces-redirect=true";
@@ -97,6 +107,58 @@ public class ViviendaJpaBean implements Serializable {
             );
             viviendas = null;
             return null;
+        }
+    }
+
+    /**
+     * Invocado por el formulario protegido de confirmacion. El identificador
+     * se recibe como parametro POST; un valor invalido nunca llega al DAO.
+     */
+    public String eliminarConfirmada() {
+        FacesContext faces = FacesContext.getCurrentInstance();
+        if (faces == null) {
+            return null;
+        }
+        String idTexto = faces.getExternalContext().getRequestParameterMap()
+                .get("idEliminar");
+        try {
+            int id = Integer.parseInt(idTexto);
+            if (id <= 0) {
+                mostrarError("El identificador de la vivienda no es valido.");
+                return null;
+            }
+            return eliminar(id);
+        } catch (NumberFormatException ex) {
+            mostrarError("El identificador de la vivienda no es valido.");
+            return null;
+        }
+    }
+
+    /** Token CSRF compartido con los formularios JSP de la misma sesion. */
+    public String getCsrfToken() {
+        FacesContext faces = FacesContext.getCurrentInstance();
+        if (faces == null || !(faces.getExternalContext().getRequest()
+                instanceof HttpServletRequest)) {
+            return "";
+        }
+        HttpServletRequest req = (HttpServletRequest)
+                faces.getExternalContext().getRequest();
+        return CsrfVivienda.obtenerToken(req);
+    }
+
+    /** Solo devuelve un entero positivo; no refleja parametros arbitrarios. */
+    public String getIdParaEliminar() {
+        FacesContext faces = FacesContext.getCurrentInstance();
+        if (faces == null) {
+            return "";
+        }
+        String idTexto = faces.getExternalContext().getRequestParameterMap()
+                .get("id");
+        try {
+            int id = Integer.parseInt(idTexto);
+            return id > 0 ? Integer.toString(id) : "";
+        } catch (NumberFormatException ex) {
+            return "";
         }
     }
 

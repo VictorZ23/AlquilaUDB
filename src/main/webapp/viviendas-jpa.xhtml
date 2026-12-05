@@ -121,6 +121,8 @@
             border: none;
             border-radius: 4px;
             cursor: pointer;
+            display: inline-block;
+            text-decoration: none;
         }
 
         .error {
@@ -136,7 +138,7 @@
             border-radius: 4px;
         }
     </style>
-    
+
     <link rel="stylesheet" type="text/css" href="css/estilo-fase2.css" />
 
 </h:head>
@@ -414,11 +416,12 @@
 
                         <!-- ELIMINAR -->
 
-                        <h:commandButton
+                        <h:link
+                            outcome="/confirmar-eliminacion"
                             value="Eliminar"
-                            action="#{viviendaJpaBean.eliminar(v.id)}"
-                            styleClass="eliminar"
-                            onclick="return confirm('¿Deseas eliminar esta vivienda? Esta acción no se puede deshacer.');" />
+                            styleClass="eliminar">
+                            <f:param name="id" value="#{v.id}" />
+                        </h:link>
 
                     </h:panelGroup>
 

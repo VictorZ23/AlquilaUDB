@@ -22,10 +22,9 @@ import org.springframework.security.core.AuthenticationException;
  * Solo ADMIN puede abrir formularios administrativos o ejecutar escrituras.
  * Las consultas y filtros permanecen publicos.
  *
- * NOTA DE SEGURIDAD: la eliminacion JSP original se ejecuta mediante GET.
- * Este filtro exige ADMIN, pero GET no debe modificar datos: es necesario
- * migrar esa accion a POST con proteccion CSRF antes del despliegue publico.
- * La autenticacion HTTP Basic debe utilizarse con HTTPS fuera de localhost.
+ * La eliminacion JSF se confirma en una pantalla protegida y se ejecuta
+ * mediante POST con token CSRF de sesion. La lista JSF y sus filtros
+ * permanecen publicos. HTTP Basic requiere HTTPS fuera de localhost.
  */
 @WebFilter(filterName = "SeguridadWebJsFFilter", urlPatterns = "/*")
 public class SeguridadWebJsFFilter implements Filter {
@@ -135,6 +134,12 @@ public class SeguridadWebJsFFilter implements Filter {
                 || "/registrar-vivienda.xhtml".equals(ruta)
                 || "/faces/editar-vivienda.xhtml".equals(ruta)
                 || "/faces/registrar-vivienda.xhtml".equals(ruta)) {
+            return true;
+        }
+
+        // JSF: pantalla separada para confirmar eliminacion mediante POST.
+        if ("/confirmar-eliminacion.xhtml".equals(ruta)
+                || "/faces/confirmar-eliminacion.xhtml".equals(ruta)) {
             return true;
         }
 
