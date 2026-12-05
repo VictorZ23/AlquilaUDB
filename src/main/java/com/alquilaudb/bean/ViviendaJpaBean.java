@@ -2,7 +2,11 @@ package com.alquilaudb.bean;
 
 import com.alquilaudb.jpa.ViviendaJpaDAO;
 import com.alquilaudb.model.Vivienda;
+import com.alquilaudb.spring.SpringInicioListener;
+import com.alquilaudb.spring.servicio.AutenticacionSpringService;
 import java.io.Serializable;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -11,6 +15,10 @@ import javax.faces.context.FacesContext;
 import javax.faces.view.ViewScoped;
 import javax.inject.Inject;
 import javax.inject.Named;
+import javax.servlet.http.HttpServletRequest;
+import org.springframework.context.ApplicationContext;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 
 @Named("viviendaJpaBean")
 @ViewScoped
@@ -30,9 +38,8 @@ public class ViviendaJpaBean implements Serializable {
     private String tipoFiltro = "";
     private boolean soloDisponibles = false;
 
-    // CONSULTAR VIVIENDAS CON FILTROS
+    // CONSULTAR VIVIENDAS CON FILTROS (ACCESO PUBLICO)
     public List<Vivienda> getViviendas() {
-
         if (viviendas == null) {
             viviendas = viviendaJpaDAO.buscar(
                     textoBusqueda,
@@ -40,66 +47,152 @@ public class ViviendaJpaBean implements Serializable {
                     soloDisponibles
             );
         }
-
         return viviendas;
     }
 
-    // APLICAR BUSQUEDA
+    // APLICAR BUSQUEDA (ACCESO PUBLICO)
     public void buscar() {
         viviendas = null;
     }
 
-    // RESTABLECER FILTROS
+    // RESTABLECER FILTROS (ACCESO PUBLICO)
     public void limpiarFiltros() {
-
         textoBusqueda = "";
         tipoFiltro = "";
         soloDisponibles = false;
         viviendas = null;
     }
 
-    // ELIMINAR VIVIENDA
+    // ELIMINAR VIVIENDA: VERIFICAR ADMIN ANTES DE LLAMAR AL DAO
     public String eliminar(int id) {
 
+        if (!puedeEliminar()) {
+            viviendas = null;
+            return null;
+        }
+
         try {
-
             viviendaJpaDAO.eliminar(id);
-
             return "/viviendas-jpa.xhtml?faces-redirect=true";
 
         } catch (IllegalStateException e) {
-
             mostrarError(e.getMessage());
             viviendas = null;
             return null;
 
         } catch (IllegalArgumentException e) {
-
             mostrarError(e.getMessage());
             viviendas = null;
             return null;
 
         } catch (RuntimeException e) {
-
             LOGGER.log(
                     Level.SEVERE,
                     "Error al eliminar la vivienda con ID: " + id,
                     e
             );
-
             mostrarError(
                     "No se pudo eliminar la vivienda. "
                     + "Comprueba las restricciones de la base de datos."
             );
-
             viviendas = null;
             return null;
         }
     }
 
+    /**
+     * Verificacion DEL LADO SERVIDOR. No depende de botones visibles ni de
+     * parametros manipulables de la pagina. Reutiliza el mismo servicio Spring
+     * Security que utiliza la API REST. Ante cualquier error, deniega el borrado.
+     *
+     * Los usuarios ADMIN deben enviar Authorization: Basic en esta solicitud.
+     * Se mantiene la lista publica para no bloquear filtros JSF/AJAX.
+     */
+    private boolean puedeEliminar() {
+        FacesContext faces = FacesContext.getCurrentInstance();
+        if (faces == null || !(faces.getExternalContext().getRequest()
+                instanceof HttpServletRequest)) {
+            return false;
+        }
+
+        HttpServletRequest req =
+                (HttpServletRequest) faces.getExternalContext().getRequest();
+
+        if (!req.isSecure() && !esAccesoLocal(req.getRemoteAddr())) {
+            mostrarError("La administracion requiere HTTPS o localhost.");
+            return false;
+        }
+
+        String cabecera = req.getHeader("Authorization");
+        if (cabecera == null || cabecera.length() > 4096
+                || !cabecera.regionMatches(true, 0, "Basic ", 0, 6)) {
+            mostrarError("Debes identificarte como ADMIN para eliminar viviendas.");
+            return false;
+        }
+
+        final String usuario;
+        final String clave;
+        try {
+            byte[] bytes = Base64.getDecoder().decode(
+                    cabecera.substring(6).trim());
+            String texto = new String(bytes, StandardCharsets.UTF_8);
+            int posicion = texto.indexOf(':');
+            if (posicion <= 0) {
+                mostrarError("Credenciales administrativas no validas.");
+                return false;
+            }
+            usuario = texto.substring(0, posicion);
+            clave = texto.substring(posicion + 1);
+        } catch (IllegalArgumentException ex) {
+            mostrarError("Credenciales administrativas no validas.");
+            return false;
+        }
+
+        try {
+            Object objeto = req.getServletContext().getAttribute(
+                    SpringInicioListener.CONTEXT_ATTRIBUTE);
+            if (!(objeto instanceof ApplicationContext)) {
+                mostrarError("La autenticacion de Spring no esta disponible.");
+                return false;
+            }
+
+            AutenticacionSpringService servicio =
+                    ((ApplicationContext) objeto).getBean(
+                            AutenticacionSpringService.class);
+            if (!servicio.estaConfigurado()) {
+                mostrarError("La autenticacion administrativa no esta configurada.");
+                return false;
+            }
+
+            Authentication autenticacion = servicio.autenticar(usuario, clave);
+            boolean admin = autenticacion.isAuthenticated()
+                    && autenticacion.getAuthorities().stream()
+                            .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+            if (!admin) {
+                mostrarError("El perfil autenticado no tiene permisos de ADMIN.");
+                return false;
+            }
+            return true;
+
+        } catch (AuthenticationException ex) {
+            mostrarError("El usuario o la contrasena son incorrectos.");
+            return false;
+        } catch (RuntimeException ex) {
+            LOGGER.log(Level.WARNING,
+                    "No se pudo verificar la autorizacion de eliminacion JSF", ex);
+            mostrarError("No se pudo comprobar la autorizacion administrativa.");
+            return false;
+        }
+    }
+
+    private boolean esAccesoLocal(String direccion) {
+        return "127.0.0.1".equals(direccion)
+                || "0:0:0:0:0:0:0:1".equals(direccion)
+                || "::1".equals(direccion);
+    }
+
     // MOSTRAR MENSAJES DE ERROR
     private void mostrarError(String mensaje) {
-
         FacesContext.getCurrentInstance().addMessage(
                 null,
                 new FacesMessage(
@@ -110,7 +203,6 @@ public class ViviendaJpaBean implements Serializable {
         );
     }
 
-    // PROPIEDAD: TEXTO DE BUSQUEDA
     public String getTextoBusqueda() {
         return textoBusqueda;
     }
@@ -119,7 +211,6 @@ public class ViviendaJpaBean implements Serializable {
         this.textoBusqueda = textoBusqueda;
     }
 
-    // PROPIEDAD: TIPO DE VIVIENDA
     public String getTipoFiltro() {
         return tipoFiltro;
     }
@@ -128,7 +219,6 @@ public class ViviendaJpaBean implements Serializable {
         this.tipoFiltro = tipoFiltro;
     }
 
-    // PROPIEDAD: SOLO DISPONIBLES
     public boolean isSoloDisponibles() {
         return soloDisponibles;
     }

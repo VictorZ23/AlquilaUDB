@@ -9,7 +9,6 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -17,10 +16,15 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 /**
- * Fase IV: credenciales de prueba leidas del entorno, nunca del repositorio.
- * Spring Security autentica y asigna las autoridades ROLE_ADMIN / ROLE_VISITANTE.
- * La autorizacion sobre los endpoints se realiza en SeguridadApiFilter.
- * Solucion educativa para uso local; no publicar sobre HTTP.
+ * Fase IV: autenticacion con credenciales del entorno y roles ADMIN/VISITANTE.
+ *
+ * IMPORTANTE: se genera un UserDetails NUEVO en cada consulta. Por defecto,
+ * ProviderManager borra las credenciales del principal autenticado. Reutilizar
+ * una unica instancia de User provocaba el error "Empty encoded password"
+ * despues de la primera autenticacion correcta.
+ *
+ * Ejemplo academico para localhost. HTTP Basic requiere HTTPS en despliegues
+ * externos y controles adicionales (CSRF, limitacion de intentos, etc.).
  */
 @Service
 public class AutenticacionSpringService {
@@ -29,36 +33,43 @@ public class AutenticacionSpringService {
 
     @PostConstruct
     public void iniciar() {
-        String claveAdmin = System.getenv("ALQUILAUDB_ADMIN_PASSWORD");
+        iniciarConCredenciales(
+                System.getenv("ALQUILAUDB_ADMIN_PASSWORD"),
+                System.getenv("ALQUILAUDB_VISITANTE_PASSWORD")
+        );
+    }
 
-        // El proyecto debe seguir arrancando aunque aun no se haya
-        // configurado la autenticacion nueva. En ese caso se deniega
-        // el uso de Basic hasta que se establezcan las variables.
+    // Acceso de paquete: facilita pruebas JUnit sin leer secretos reales.
+    void iniciarConCredenciales(String claveAdmin, String claveVisitante) {
+        autenticador = null;
+
+        // Mantener el comportamiento original: arrancar sin credenciales,
+        // pero denegar todas las autenticaciones administrativas.
         if (claveAdmin == null || claveAdmin.length() < 12) {
             return;
         }
 
         PasswordEncoder encoder = new BCryptPasswordEncoder(10);
-        final UserDetails admin = User.withUsername("admin")
-                .password(encoder.encode(claveAdmin))
-                .roles("ADMIN")
-                .build();
-
-        String claveVisitante = System.getenv("ALQUILAUDB_VISITANTE_PASSWORD");
-        final UserDetails visitante =
+        final String hashAdmin = encoder.encode(claveAdmin);
+        final String hashVisitante =
                 claveVisitante != null && claveVisitante.length() >= 12
-                        ? User.withUsername("visitante")
-                                .password(encoder.encode(claveVisitante))
-                                .roles("VISITANTE")
-                                .build()
+                        ? encoder.encode(claveVisitante)
                         : null;
 
         UserDetailsService usuarios = nombre -> {
-            if (admin.getUsername().equals(nombre)) {
-                return admin;
+            if ("admin".equals(nombre)) {
+                // No reutilizar la instancia User: el autenticador borra
+                // sus credenciales tras una autenticacion correcta.
+                return User.withUsername("admin")
+                        .password(hashAdmin)
+                        .roles("ADMIN")
+                        .build();
             }
-            if (visitante != null && visitante.getUsername().equals(nombre)) {
-                return visitante;
+            if ("visitante".equals(nombre) && hashVisitante != null) {
+                return User.withUsername("visitante")
+                        .password(hashVisitante)
+                        .roles("VISITANTE")
+                        .build();
             }
             throw new UsernameNotFoundException("Usuario no encontrado");
         };
