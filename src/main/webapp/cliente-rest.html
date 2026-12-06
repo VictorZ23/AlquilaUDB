@@ -46,6 +46,19 @@
         .resena small { display: block; color: #687d99; margin-top: 6px; }
         .oculto { display: none !important; }
         @media (max-width: 690px) { .form-grid { grid-template-columns: 1fr; } .contenedor { padding: 24px 12px; } h1 { font-size: 27px; } .panel { padding: 17px; } }
+        /* Filtros del catalogo REST */
+        body.pagina-rest .panel-filtros-rest { padding: 26px; margin: 20px 0; }
+        body.pagina-rest .panel-filtros-rest h2 { font-size: 23px; margin: 0 0 6px; }
+        body.pagina-rest .panel-filtros-rest .explicacion-seccion { margin: 0 0 19px; font-size: 14px; color: #4b6474; }
+        body.pagina-rest .filtros-rest-campos { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 18px; }
+        body.pagina-rest .filtros-rest-campos > .campo:not(.filtros-rest-check) { flex: 0 1 200px; }
+        body.pagina-rest .filtros-rest-check { display: flex; flex-direction: row; align-items: center; min-height: 44px; gap: 9px; }
+        body.pagina-rest #rest-solo-disponibles { width: 18px; min-height: 0; height: 18px; margin: 0; padding: 0; flex: none; accent-color: #14617a; }
+        body.pagina-rest .filtros-rest-check label { font-size: 15px; font-weight: 400; }
+        body.pagina-rest .acciones.filtros-rest-acciones { margin: 17px 0 0; }
+        @media (max-width: 690px) {
+            body.pagina-rest .filtros-rest-campos > .campo:not(.filtros-rest-check) { flex: 1 1 220px; }
+        }
     </style>
     <link rel="stylesheet" href="css/alquila-final.css">
 </head>
@@ -71,6 +84,35 @@
         <strong>Empieza aquí:</strong> pulsa «Actualizar viviendas» para ver el listado. La consulta y las reseñas son públicas; la administración necesita usuario y contraseña ADMIN.
     </div>
 
+    <section class="panel panel-filtros-rest" aria-labelledby="titulo-filtros-rest">
+        <h2 id="titulo-filtros-rest">Busca por ubicacion o tipo</h2>
+        <p class="explicacion-seccion">Puedes combinar los filtros. Despues pulsa Buscar para actualizar el listado.</p>
+        <form id="formulario-filtros-rest" role="search">
+            <div class="filtros-rest-campos">
+                <div class="campo">
+                    <label for="rest-busqueda">Titulo o zona</label>
+                    <input id="rest-busqueda" type="search" maxlength="100" autocomplete="off">
+                </div>
+                <div class="campo">
+                    <label for="rest-tipo">Tipo de vivienda</label>
+                    <select id="rest-tipo">
+                        <option value="">Todos</option>
+                        <option value="Casa">Casa</option>
+                        <option value="Apartamento">Apartamento</option>
+                        <option value="Habitación">Habitación</option>
+                    </select>
+                </div>
+                <div class="campo filtros-rest-check">
+                    <input id="rest-solo-disponibles" type="checkbox">
+                    <label for="rest-solo-disponibles">Solo disponibles</label>
+                </div>
+            </div>
+            <div class="acciones filtros-rest-acciones">
+                <button type="submit">Buscar</button>
+                <button type="button" class="secundario" id="rest-limpiar">Limpiar filtros</button>
+            </div>
+        </form>
+    </section>
     <div class="acciones">
         <button type="button" id="actualizar">Actualizar viviendas</button>
         <button type="button" id="alternar-admin" class="secundario" aria-expanded="false">Administrar viviendas</button>
@@ -209,6 +251,7 @@
     let viviendaEnEdicion = null;
     let viviendaSeleccionada = null;
     let peticionDetalle = 0;
+    let peticionListado = 0;
 
     function estado(elemento, mensaje, tipo) {
         elemento.textContent = mensaje || "";
@@ -289,18 +332,39 @@
         usuarioAdmin.value = "admin";
     }
 
+    function normalizarBusqueda(valor) {
+        return String(valor == null ? "" : valor)
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .trim()
+                .toLocaleLowerCase("es");
+    }
     async function cargarViviendas() {
+        const numeroPeticion = ++peticionListado;
+        const filtros = {
+            texto: normalizarBusqueda(el("rest-busqueda").value),
+            tipo: normalizarBusqueda(el("rest-tipo").value),
+            soloDisponibles: el("rest-solo-disponibles").checked
+        };
         estado(el("estado-listado"), "Cargando viviendas...");
         try {
             const viviendas = await solicitar(BASE);
+            if (numeroPeticion !== peticionListado) return;
             if (!Array.isArray(viviendas)) throw new Error("El servidor no devolvió una lista de viviendas.");
+            const filtradas = viviendas.filter(v => {
+                const texto = normalizarBusqueda(v.titulo) + " " + normalizarBusqueda(v.zona);
+                return (!filtros.texto || texto.includes(filtros.texto)) &&
+                       (!filtros.tipo || normalizarBusqueda(v.tipo) === filtros.tipo) &&
+                       (!filtros.soloDisponibles || v.disponible === true);
+            });
             lista.replaceChildren();
-            el("contador").textContent = "Viviendas encontradas: " + viviendas.length;
-            for (const v of viviendas) {
+            el("contador").textContent = "Viviendas encontradas: " + filtradas.length + " de " + viviendas.length;
+            for (const v of filtradas) {
                 const tarjeta = document.createElement("article");
                 tarjeta.className = "tarjeta";
                 tarjeta.appendChild(textoSeguro("h3", v.titulo));
                 tarjeta.appendChild(textoSeguro("p", [v.tipo, v.zona, precio(v.precio)].join(" | ")));
+                tarjeta.appendChild(textoSeguro("p", v.disponible === true ? "Disponible" : "No disponible"));
                 const acciones = document.createElement("div");
                 acciones.className = "botones-tarjeta";
                 acciones.appendChild(boton("Ver detalle y reseñas", () => verDetalle(v.id), "pequeno"));
@@ -311,9 +375,14 @@
                 tarjeta.appendChild(acciones);
                 lista.appendChild(tarjeta);
             }
-            if (viviendas.length === 0) lista.appendChild(textoSeguro("p", "No hay viviendas registradas."));
+            if (filtradas.length === 0) {
+                const mensaje = viviendas.length === 0 ?
+                        "No hay viviendas registradas." : "No hay viviendas que coincidan con los filtros.";
+                lista.appendChild(textoSeguro("p", mensaje));
+            }
             estado(el("estado-listado"), "");
         } catch (error) {
+            if (numeroPeticion !== peticionListado) return;
             lista.replaceChildren();
             el("contador").textContent = "";
             estado(el("estado-listado"), mensajeError(error), "error");
@@ -535,6 +604,14 @@
     }
 
     el("actualizar").addEventListener("click", cargarViviendas);
+    el("formulario-filtros-rest").addEventListener("submit", evento => {
+        evento.preventDefault();
+        cargarViviendas();
+    });
+    el("rest-limpiar").addEventListener("click", () => {
+        el("formulario-filtros-rest").reset();
+        cargarViviendas();
+    });
     el("alternar-admin").addEventListener("click", async () => {
         if (administracionVisible()) ocultarAdministracion();
         else mostrarAdministracion();

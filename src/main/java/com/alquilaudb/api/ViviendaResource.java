@@ -847,6 +847,7 @@ public class ViviendaResource {
                 vivienda.getHabitaciones());
         datos.put("descripcion",
                 vivienda.getDescripcion());
+        datos.put("disponible", vivienda.isDisponible());
 
         return datos;
     }
