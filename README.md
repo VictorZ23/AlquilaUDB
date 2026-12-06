@@ -6,7 +6,7 @@
 **Asignatura:** Desarrollo de Aplicaciones con Web Frameworks (DWF901)  
 **Estudiante:** Carlos Víctor Zaun Gómez  
 **Proyecto académico — Fases I, II, III y IV**  
-**Versión documentada:** rama `fase-iv-spring` (5 de diciembre de 2026)
+**Versión documentada:** Fase IV; base publicada en `main` y `fase-iv-spring` mediante commit `4a71564` (5 de diciembre de 2026). Los filtros REST posteriores aún requieren confirmar su publicación.
 
 > **Importante — entorno académico local.** Esta versión se ha desarrollado y probado con Java 11, Tomcat 9 y MySQL en `localhost`. Utiliza autenticación HTTP Basic y componentes de Spring 5 / Spring Security 5 que no deben considerarse una configuración lista para producción. Un despliegue externo exige HTTPS, endurecimiento de seguridad y una revisión de dependencias y credenciales.
 
@@ -19,7 +19,7 @@ El desarrollo se realizó en cuatro fases incrementales. Los módulos JSP/JDBC, 
 ## 2. Objetivos y funcionalidades
 
 - Consultar viviendas, precios, habitaciones, disponibilidad y detalles.
-- Buscar por título o zona, y filtrar por tipo y disponibilidad desde JSF.
+- Buscar por título o zona, y filtrar por tipo y disponibilidad desde JSF y desde el cliente REST JavaScript (filtros añadidos y probados localmente).
 - Registrar, editar y eliminar viviendas mediante los módulos habilitados.
 - Consultar y publicar reseñas con calificaciones.
 - Ofrecer servicios REST con HTTP y JSON y un cliente HTML/JavaScript independiente.
@@ -58,7 +58,7 @@ Listado con filtros AJAX, formularios de registro y edición, detalles, reseñas
 
 ### Fase III — API REST y cliente JavaScript
 
-Servicios Jersey/JAX-RS para consultar, registrar, actualizar y eliminar viviendas y consultar/publicar reseñas. El cliente `cliente-rest.html` ofrece las operaciones en Firefox mediante `fetch()`.
+Servicios Jersey/JAX-RS para consultar, registrar, actualizar y eliminar viviendas y consultar/publicar reseñas. El cliente `cliente-rest.html` ofrece las operaciones en Firefox mediante `fetch()`. Se incorporó además un formulario de filtros combinables por título/zona, tipo de vivienda y disponibilidad; el filtrado se realiza en JavaScript con los datos recuperados mediante la API REST.
 
 La clave compartida `X-API-Key` de esta fase **fue retirada como mecanismo de autorización**. En la versión actual, los cambios administrativos de la API requieren las credenciales del usuario ADMIN.
 
@@ -157,7 +157,7 @@ El desarrollo de la Fase IV está en la rama **`fase-iv-spring`**. Para obtenerl
 git clone -b fase-iv-spring --single-branch https://github.com/VictorZ23/AlquilaUDB.git
 ```
 
-Si ya clonaste el repositorio, cambia a esa rama antes de compilar. No asumas que `main` contiene todavía todos los incrementos de la Fase IV.
+Si ya clonaste el repositorio, cambia a esa rama antes de compilar. El 5 de diciembre se verificó que `main` y `fase-iv-spring` compartían el commit `4a71564`. Si existen cambios posteriores, comprueba `git log -1 --oneline origin/main` y `origin/fase-iv-spring` antes de afirmar que siguen sincronizadas.
 
 ### 8.3. Preparar MySQL
 
@@ -281,7 +281,7 @@ La API entrega respuestas de error JSON en sus rutas. Las páginas JSP/JSF puede
 
 Las consultas y reseñas permanecen públicas. En **Administrar viviendas**, introduce el usuario `admin` y su contraseña para crear, editar o eliminar. Las credenciales administrativas no se guardan de forma persistente en `localStorage` por el cliente elaborado en esta fase.
 
-`visitante` puede consultar viviendas, pero no administrar. El campo `disponible` no forma parte de las respuestas GET utilizadas por el cliente actual: en la edición REST debe seleccionarse expresamente cuando el formulario lo solicite.
+`visitante` puede consultar viviendas, pero no administrar. El cliente REST ahora muestra filtros combinados (título/zona, tipo y «Solo disponibles») y permite limpiarlos. Se incorporó la propiedad JSON `disponible` a la conversión de viviendas en `ViviendaResource.java`, verificada mediante una prueba visual del catálogo local. Deben repetirse las pruebas después de actualizar el servidor o reconstruir el WAR.
 
 ### JSP / Servlets
 
@@ -317,6 +317,13 @@ La matriz de la Fase IV recoge, entre otras, estas evidencias manuales:
 
 Consultar:
 
+- [Manual de usuario — Fase IV](docs/manual-usuario-fase-IV.md).
+- [Manual técnico — Fase IV](docs/manual-tecnico-fase-IV.md).
+- [Arquitectura — Fase IV](docs/arquitectura-fase-IV.md).
+- [Notas de versión — Fase IV](docs/release-notes-fase-IV.md).
+- [Trazabilidad — Fase IV](docs/trazabilidad-fase-IV.md).
+- [Registro de defectos — Fase IV](docs/registro-defectos-fase-IV.md).
+- [Guía de API para la Fase IV](docs/guia-api-fase-IV.md).
 - [Matriz de pruebas — Fase IV](docs/matriz-pruebas-fase-IV.md).
 - [Seguridad y evidencias — Fase IV](docs/FASE_IV_SEGURIDAD_Y_PRUEBAS.md).
 - [Matriz de pruebas — Fase III](docs/matriz-pruebas-fase-III.md).
@@ -329,10 +336,10 @@ Consultar:
 - **Seguridad web:** los filtros y controles desarrollados son una solución académica; se requiere una revisión integral de sesiones, CSRF, configuración de cookies, límites de intentos, cabeceras, dependencias y despliegue antes de producción.
 - **Dependencias:** la aplicación utiliza versiones antiguas de Spring, Spring Security y otros componentes compatibles con Java 11/Tomcat 9; revisar soporte y actualizaciones antes de una publicación externa.
 - **Usuarios de prueba:** credenciales procedentes de variables de entorno; no existe una plataforma completa de gestión de cuentas, recuperación de contraseñas o auditoría de accesos.
-- **Datos:** las respuestas REST GET de viviendas no incluyen actualmente `disponible`; el cliente debe gestionar expresamente ese campo al editar.
+- **Datos:** las respuestas REST incluyen `disponible` tras la modificación local de `ViviendaResource.java`; confirmar publicación de ese cambio y revisar otros consumidores de la API.
 - **API de estado:** el campo `fase` puede seguir indicando III; es un indicador pendiente de actualización, no un fallo de la API.
 - **Reseñas:** falta protección adicional frente a envíos abusivos y moderación.
-- **Liberación:** falta validar de manera independiente un entorno limpio y documentar la configuración definitiva de producción.
+- **Liberación:** falta validar de manera independiente un entorno limpio, confirmar los últimos cambios en GitHub y recopilar el PDF definitivo con todos los integrantes y evidencias de defensa.
 
 ## 15. Conclusión
 

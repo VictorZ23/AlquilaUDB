@@ -1,9 +1,9 @@
 # AlquilaUDB — Fase IV: Spring, seguridad y pruebas
 
-- **Proyecto:** AlquilaUDB · DWF901
-- **Fecha de evidencia:** 5 de diciembre de 2026
-- **Rama de trabajo:** `fase-iv-spring`
-- **Estado:** integración básica de Spring y controles principales de la API comprobados en local. La batería automática, el despliegue externo y la validación de producción están pendientes.
+**Proyecto:** AlquilaUDB · DWF901
+**Fecha de evidencia:** 5 de diciembre de 2026
+**Rama de trabajo:** `fase-iv-spring`
+**Estado actualizado al 5 de diciembre de 2026:** integración Spring y roles comprobada en local; posteriormente se ejecutaron 39/39 pruebas JUnit y se generó WAR con `BUILD SUCCESS`, según matriz de pruebas. Despliegue externo/producción no comprobado. Las modificaciones recientes de filtros REST aún requieren repetir la batería y confirmar publicación.
 
 ## 1. Objetivo y alcance
 
@@ -99,7 +99,7 @@ Las siguientes pruebas se realizaron localmente el **5 de diciembre de 2026**. L
 | SPR-01 | Servicio `/spring/estado` | Spring activo; reglas de vivienda válida/inválida comprobadas. | Superada anteriormente. |
 | SPR-02 | Registrar y actualizar vivienda desde API REST | Se observaron validaciones de Spring antes de INSERT/UPDATE de Hibernate. | Superada anteriormente. |
 
-**Pruebas no concluidas con estas evidencias:** suite JUnit/integración automatizada, cobertura de código, pruebas de carga, regresión completa JSP/JSF/reseñas, validación de despliegue externo y prueba de HTTPS.
+**Actualización posterior:** se ejecutaron 39 pruebas JUnit aprobadas y se documentaron verificaciones manuales adicionales de JSP, JSF, reseñas y CSRF en `docs/matriz-pruebas-fase-IV.md`. Esas pruebas no equivalen a cobertura integral. Permanecen pendientes: métricas de cobertura, carga, instalación limpia, HTTPS y regresión posterior a los filtros REST recientes.
 
 ## 6. Comandos reproducibles de comprobación
 
@@ -161,16 +161,19 @@ Se espera HTTP 401 incluso con la clave antigua correcta.
 
 ## 8. Pendientes de calidad y liberación
 
-- [ ] Incorporar pruebas unitarias automatizadas para reglas de negocio y autenticación.
-- [ ] Registrar pruebas de integración REST y regresión de JSP/JSF y reseñas.
-- [ ] Crear una matriz de trazabilidad requisito → caso de prueba → evidencia.
-- [ ] Actualizar el README principal y el texto de `/api/estado` para Fase IV.
-- [ ] Preparar instrucciones de despliegue, respaldo de base de datos y documentación de configuración.
+- [x] Incorporar pruebas unitarias automatizadas para reglas de negocio y autenticación (39 JUnit superadas el 05-12-2026).
+- [x] Registrar casos manuales de integración REST y regresión de JSP/JSF y reseñas en la matriz; queda pendiente ampliación de cobertura para filtros recientes.
+- [x] Preparar la matriz de trazabilidad documental: `docs/trazabilidad-fase-IV.md`. Pendiente de completar enlaces individuales a capturas y responsables de todo el equipo.
+- [x] Preparar README actualizado en el paquete documental. [ ] Verificar en código el indicador `/api/estado` (todavía puede mostrar `fase: III`).
+- [x] Preparar manual técnico, guía de instalación y plan de liberación en este paquete. [ ] Ejecutar instalación independiente.
 - [ ] Definir un entorno de despliegue seguro (HTTPS, secretos y cuentas) antes de cualquier exposición pública.
-- [ ] Registrar un commit de documentación y verificar que `nb-configuration.xml` no contenga cambios accidentales.
+- [ ] Registrar commit de documentación y filtros REST; evitar incluir modificación automática de `nb-configuration.xml`.
 
 ## 9. Control de versiones
 
 El cambio definitivo que elimina el acceso administrativo por `X-API-Key` se publicó en la rama `fase-iv-spring` con el commit **`0b9bab4`**, mensaje `Completar seguridad por roles y retirar acceso API Key`.
 
 La aplicación conserva cambios anteriores de integración con Spring y del cliente REST en la historia de la misma rama.
+
+
+**Nota de revisión:** este archivo actualizado es una propuesta documental que debe copiarse al repositorio; no supone que GitHub ya contiene esta versión.

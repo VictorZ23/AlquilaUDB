@@ -1,9 +1,9 @@
 # AlquilaUDB — Matriz de pruebas y evidencias de la Fase IV
 
 **Proyecto:** AlquilaUDB · DWF901
-**Fecha de corte:** 5 de diciembre de 2026
+**Fecha de corte:** 5 de diciembre de 2026, 21:44 (UTC−06:00), con las evidencias aportadas en la conversación
 **Rama:** `fase-iv-spring`
-**Último commit confirmado:** `8158325` — Conservar identificador tras rechazo CSRF en JSF
+**Commit publicado de referencia:** `4a71564` — Unificar diseño visual de JSP, JSF y cliente REST (ambas ramas sincronizadas el 05-12-2026). **Filtros REST añadidos después:** implementación y pruebas verificadas localmente; commit y push definitivos aún sin confirmar.
 **Entorno probado:** Windows 11, Java 11, Tomcat 9.0.121, MySQL/XAMPP, NetBeans, Firefox, Maven, JUnit 5.
 
 ## 1. Alcance y criterio de lectura
@@ -22,6 +22,7 @@ Estados: **APROBADA** (resultado observado), **PENDIENTE** (falta prueba), **LIM
 | AUT-04 | Total de JUnit en NetBeans | `Tests run: 39, Failures: 0, Errors: 0, Skipped: 0` | APROBADA |
 | AUT-05 | Repetición de JUnit tras la corrección final en `ViviendaJpaBean` (commit `8158325`) | `Tests run: 39, Failures: 0, Errors: 0, Skipped: 0` el 05-12-2026 a las 17:47 (-06:00) | APROBADA |
 | AUT-06 | Compilación y empaquetado Maven del proyecto | `BUILD SUCCESS`; `maven-war-plugin:3.4.0` generó `target/AlquilaUDB-1.0-SNAPSHOT.war` | APROBADA |
+| AUT-07 | Repetir Clean and Build **después de incorporar los filtros REST** | 05-12-2026, 21:28:32: compiló 27 fuentes y 3 archivos de test; `Tests run: 39, Failures: 0, Errors: 0, Skipped: 0`, WAR generado y `BUILD SUCCESS` | APROBADA |
 
 ## 3. API REST y seguridad
 
@@ -41,6 +42,11 @@ Estados: **APROBADA** (resultado observado), **PENDIENTE** (falta prueba), **LIM
 | API-12 | ADMIN autenticándose repetidamente tras corregir `UserDetails` reutilizado | Tres POST REST seguidos: HTTP 400, 400, 400 | APROBADA |
 | API-13 | Crear vivienda desechable ID 27 para eliminación JSF | HTTP 201 | APROBADA |
 | API-14 | Consultar ID 27 tras eliminación JSF | HTTP 404 | APROBADA |
+| API-15 | Repetición tras filtros REST: GET `/api/estado`, `/api/viviendas`, `/api/viviendas/1` y `/api/viviendas/1/resenas` | HTTP 200 en las cuatro rutas, verificador PowerShell con 8 comprobaciones OK y 0 fallos | APROBADA |
+| API-16 | `disponible` en las respuestas JSON de viviendas | 10/10 objetos con `disponible` booleano; 7 disponibles, en el momento de la ejecución (21:33) | APROBADA |
+| API-17 | Repetición: POST anónimo JSON `{}` | HTTP 401, caso REG-03 del verificador | APROBADA |
+| API-18 | Repetición: POST con VISITANTE y JSON `{}` | HTTP 403; JSON `{"error":"El perfil autenticado no puede administrar viviendas."}` (21:44) | APROBADA |
+| API-19 | Repetición: POST con ADMIN y JSON `{}` | HTTP 400; JSON `{"error":"El campo titulo debe contener texto."}` (21:44) | APROBADA |
 
 **Incidencia corregida:** Spring Security registraba `BCryptPasswordEncoder.matches Empty encoded password` al reutilizar `UserDetails` cuya contraseña había sido borrada después de autenticar. Se cambió el servicio para evitar reutilizar esos objetos; luego se observaron tres autenticaciones consecutivas correctas y seis nuevas pruebas JUnit satisfactorias.
 
@@ -57,6 +63,8 @@ Estados: **APROBADA** (resultado observado), **PENDIENTE** (falta prueba), **LIM
 | JSP-07 | POST ADMIN sin token CSRF | HTTP 403 | APROBADA |
 | JSP-08 | Guardar sin cambiar datos con ADMIN y token CSRF legítimo | Mensaje «La vivienda fue actualizada correctamente»; regreso al listado | APROBADA |
 | JSP-09 | Verificación posterior de vivienda 26 | HTTP 200, vivienda conservada | APROBADA |
+
+**Regresión visual posterior a filtros REST:** JSP01 catálogo `/vivienda` y JSP02 detalle `/vivienda?accion=detalle&id=1` comprobados por el usuario en Firefox; ambas vistas accesibles por HTTP 200. El detalle muestra el título, zona, precio, habitaciones y disponibilidad correctos. **Observación estética no bloqueante:** la página de detalle JSP presentada en la captura utiliza formato HTML básico y no el estilo visual del catálogo. Se recomienda corregir antes de una entrega que valore la uniformidad de interfaces.
 
 La eliminación JSP fue trasladada de enlace GET a formulario POST, con control de token CSRF de sesión. Se comprobó que GET no elimina registros y que POST sin token se rechaza. No se documenta aún una eliminación JSP positiva sobre registro desechable.
 
@@ -78,7 +86,9 @@ La eliminación JSP fue trasladada de enlace GET a formulario POST, con control 
 | JSF-12 | Corregir visualización del ID tras rechazo CSRF | La vista conserva «Vas a eliminar la vivienda ID 29» | APROBADA |
 | JSF-13 | Eliminar ID 29 con formulario legítimo | GET ID 29 -> HTTP 404 | APROBADA |
 | JSF-14 | Comprobar que ID 26 sigue intacta | GET ID 26 -> HTTP 200, precio 275, dos habitaciones | APROBADA |
-| JSF-15 | Verificar en la práctica los filtros JSF (buscar, tipo, disponibles, AJAX) tras los últimos cambios | Listado renderizado; no se documentan todos los filtros accionados después de la revisión final | PENDIENTE |
+| JSF-15 | Filtros JSF después de los últimos cambios | Usuario comprobó búsqueda por título/zona, tipo, disponibilidad y combinación; captura `San Salvador` + `Apartamento` con dos filas (IDs 1 y 9) | APROBADA (manual) |
+| JSF-16 | Actualización AJAX y limpieza de filtros | Usuario confirmó funcionamiento sin errores visibles durante la búsqueda en Firefox | APROBADA (manual reportada) |
+| JSF-17 | Navegar al detalle JSF de una vivienda | Captura de `Vivienda Hell`, ID 30, con tipo Casa, zona La Campanera, precio $666 y 9 habitaciones | APROBADA (manual) |
 
 La confirmación de eliminación fue separada del formulario público de búsquedas. El intento con token inválido se rechazó y la vivienda temporal permaneció; posteriormente se eliminó mediante el formulario legítimo. La vista conservó el identificador tras la corrección publicada en `8158325`.
 
@@ -93,21 +103,41 @@ La confirmación de eliminación fue separada del formulario público de búsque
 | CLI-03 | VISITANTE intenta modificar desde cliente REST | Mensaje de falta de permisos ADMIN | APROBADA |
 | CLI-04 | Contraseña incorrecta desde cliente REST | Mensaje de credenciales incorrectas | APROBADA |
 
-## 7. Seguridad, limitaciones y acciones antes de liberación
+## 7. Regresión final tras los filtros REST (5 de diciembre de 2026)
+
+| ID | Caso | Evidencia observada | Estado |
+|---|---|---|---|
+| CLI-05 | Formulario de filtros REST | Captura: Título o zona, Tipo, Solo disponibles, Buscar y Limpiar filtros | APROBADA |
+| CLI-06 | Listado sin filtros | `10 de 10` viviendas antes del alta de nuevos registros de prueba | APROBADA |
+| CLI-07 | Tipo = Apartamento | `3 de 10` viviendas; captura de Firefox | APROBADA |
+| CLI-08 | Solo disponibles | `7 de 10` viviendas en el momento de la prueba; campo booleano confirmado en API | APROBADA |
+| CLI-09 | Título = Habitación económica general | `1 de 10` viviendas; captura | APROBADA |
+| CLI-10 | Filtros combinados: título + Habitación + disponible | `1 de 10` viviendas; captura | APROBADA |
+| CLI-11 | Texto inexistente | `0 de 10` y mensaje «No hay viviendas que coincidan con los filtros»; captura | APROBADA |
+| CLI-12 | Limpiar filtros | Restaura controles y `10 de 10` viviendas; captura | APROBADA |
+| CLI-13 | Disponibilidad presente en GET REST | PowerShell comprobó `disponible` booleano en 10/10 viviendas (7 disponibles) | APROBADA |
+| CLI-14 | Compilación y pruebas después del cambio | 39/39 JUnit, 0 fallos, WAR y `BUILD SUCCESS` | APROBADA |
+
+**Procedencia de las pruebas:** el usuario ejecutó `verificar-alquilaudb-fase4.ps1` y reportó 8 OK / 0 fallos; comprobó F01–F07 en Firefox y aportó capturas en ChatGPT. Los conteos corresponden al estado de la base de datos **en ese momento**. Después se documentó la vivienda `Vivienda Hell` (ID 30), por lo que no debe exigirse que el total siga siendo diez.
+
+**Archivo de informe local del verificador:** `C:\Users\Admin\AppData\Local\Temp\AlquilaUDB-pruebas-faseIV-20261205-213305\resultado-pruebas.md` (ruta del equipo del usuario, no adjunto al repositorio).
+
+## 8. Seguridad, limitaciones y acciones antes de liberación
 
 - **LIMITACIÓN:** la configuración utiliza HTTP Basic para un entorno de demostración local. Para publicación externa se requiere HTTPS, configuración segura de secretos y revisión de la autenticación y de la protección CSRF de todos los flujos aplicables.
 - **LIMITACIÓN:** se usa Spring Security Core integrado mediante servicios y filtros propios; no se afirma que exista una cadena completa de Spring Security para toda la aplicación.
 - **LIMITACIÓN:** la cobertura de 39 pruebas JUnit no equivale al 100 % de cobertura de código; faltan métricas de cobertura y pruebas automatizadas de integración/despliegue.
-- **PENDIENTE:** revisar `README.md` para eliminar instrucciones obsoletas de `X-API-Key`, detallar variables de entorno, instalación, perfiles, ejecución y limitaciones para producción.
-- **PENDIENTE:** comprobar filtros de búsqueda JSF después del último cambio; revisar el flujo de eliminación JSP positiva con registro desechable si se exige cobertura completa.
+- **DOCUMENTADO:** el README publicado ya describe HTTP Basic, variables de entorno y pruebas. Se entrega una versión actualizada para los filtros REST, pendiente de aplicar y publicar.
+- **APROBADO:** revisión funcional reportada de filtros, AJAX y detalles JSF y de catálogo/detalle JSP después de incorporar filtros REST. La salida de las pruebas HTTP 200 está registrada.
+- **PENDIENTE NO CRÍTICO:** revisar uniformidad visual del detalle JSP, que aparece sin la hoja de estilos del catálogo; eliminación JSP positiva con un registro desechable solo si se exige cobertura adicional.
 - **PENDIENTE:** actualizar el indicador `fase: III` del endpoint `/api/estado` si la entrega final debe indicar Fase IV, y volver a probar.
 - **PENDIENTE:** verificar despliegue reproducible del WAR en entorno limpio con base de datos y dependencias documentadas.
-- **PENDIENTE:** una vez verificada la documentación y la entrega, decidir cierre de la rama de desarrollo o integración en `main`.
+- **HISTÓRICO COMPLETADO:** la integración base a `main` se verificó por fast-forward hasta `4a71564`. **PENDIENTE NUEVO:** publicar filtros REST y el paquete documental, luego comprobar ambas ramas.
 
-## 8. Registro de cambios relevantes
+## 9. Registro de cambios relevantes
 
 - `d11515b` — Corregir autenticación y proteger operaciones JSP y JSF.
 - `69cf81a` — Proteger eliminación JSF con confirmación y CSRF.
 - `8158325` — Conservar identificador tras rechazo CSRF en JSF.
 
-**Estado del documento:** matriz actualizada con la ejecución final de 39 pruebas JUnit y el WAR generado el 5 de diciembre de 2026. Los controles pendientes identificados siguen sin darse por aprobados.
+**Estado del documento:** regresión automatizada, API REST y pruebas manuales JSP/JSF posteriores a filtros REST registradas el 5 de diciembre de 2026. Pendientes de cierre: corroborar commit y push, revisar mejora estética opcional del detalle JSP, documentar entrega de PDF/manualmente y, si se exige, validar instalación en entorno independiente. No constituye una auditoría de seguridad ni una prueba de despliegue externo.
