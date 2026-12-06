@@ -3,7 +3,7 @@
 **Proyecto:** AlquilaUDB · DWF901
 **Fecha de corte:** 5 de diciembre de 2026, 21:44 (UTC−06:00), con las evidencias aportadas en la conversación
 **Rama:** `fase-iv-spring`
-**Commit publicado de referencia:** `4a71564` — Unificar diseño visual de JSP, JSF y cliente REST (ambas ramas sincronizadas el 05-12-2026). **Filtros REST añadidos después:** implementación y pruebas verificadas localmente; commit y push definitivos aún sin confirmar.
+**Referencia de publicación documental:** `f54bbad` — «Completar documentacion y evidencias de Fase IV»; commit y push confirmados en `origin/fase-iv-spring` por la salida de Git aportada por el usuario. La implementación de filtros REST fue verificada en la versión desplegada; la sincronización de este último commit con `main` está pendiente de comprobación.
 **Entorno probado:** Windows 11, Java 11, Tomcat 9.0.121, MySQL/XAMPP, NetBeans, Firefox, Maven, JUnit 5.
 
 ## 1. Alcance y criterio de lectura
@@ -127,12 +127,12 @@ La confirmación de eliminación fue separada del formulario público de búsque
 - **LIMITACIÓN:** la configuración utiliza HTTP Basic para un entorno de demostración local. Para publicación externa se requiere HTTPS, configuración segura de secretos y revisión de la autenticación y de la protección CSRF de todos los flujos aplicables.
 - **LIMITACIÓN:** se usa Spring Security Core integrado mediante servicios y filtros propios; no se afirma que exista una cadena completa de Spring Security para toda la aplicación.
 - **LIMITACIÓN:** la cobertura de 39 pruebas JUnit no equivale al 100 % de cobertura de código; faltan métricas de cobertura y pruebas automatizadas de integración/despliegue.
-- **DOCUMENTADO:** el README publicado ya describe HTTP Basic, variables de entorno y pruebas. Se entrega una versión actualizada para los filtros REST, pendiente de aplicar y publicar.
+- **DOCUMENTADO:** las actualizaciones de `README.md`, los manuales y esta matriz fueron incluidas en el commit documental `f54bbad`, publicado en `origin/fase-iv-spring`. La documentación no equivale a una validación independiente de despliegue externo.
 - **APROBADO:** revisión funcional reportada de filtros, AJAX y detalles JSF y de catálogo/detalle JSP después de incorporar filtros REST. La salida de las pruebas HTTP 200 está registrada.
 - **PENDIENTE NO CRÍTICO:** revisar uniformidad visual del detalle JSP, que aparece sin la hoja de estilos del catálogo; eliminación JSP positiva con un registro desechable solo si se exige cobertura adicional.
 - **PENDIENTE:** actualizar el indicador `fase: III` del endpoint `/api/estado` si la entrega final debe indicar Fase IV, y volver a probar.
 - **PENDIENTE:** verificar despliegue reproducible del WAR en entorno limpio con base de datos y dependencias documentadas.
-- **HISTÓRICO COMPLETADO:** la integración base a `main` se verificó por fast-forward hasta `4a71564`. **PENDIENTE NUEVO:** publicar filtros REST y el paquete documental, luego comprobar ambas ramas.
+- **HISTÓRICO COMPLETADO:** la integración base a `main` se verificó por fast-forward hasta `4a71564`. **PUBLICADO EN `fase-iv-spring`:** commit documental `f54bbad`. **PENDIENTE:** comparar las referencias remotas y sincronizar `main` mediante fast-forward, si procede.
 
 ## 9. Registro de cambios relevantes
 
@@ -140,4 +140,4 @@ La confirmación de eliminación fue separada del formulario público de búsque
 - `69cf81a` — Proteger eliminación JSF con confirmación y CSRF.
 - `8158325` — Conservar identificador tras rechazo CSRF en JSF.
 
-**Estado del documento:** regresión automatizada, API REST y pruebas manuales JSP/JSF posteriores a filtros REST registradas el 5 de diciembre de 2026. Pendientes de cierre: corroborar commit y push, revisar mejora estética opcional del detalle JSP, documentar entrega de PDF/manualmente y, si se exige, validar instalación en entorno independiente. No constituye una auditoría de seguridad ni una prueba de despliegue externo.
+**Estado del documento:** regresión automatizada, API REST y pruebas manuales JSP/JSF posteriores a filtros REST registradas el 5 de diciembre de 2026. El commit documental `f54bbad` se creó y publicó en `origin/fase-iv-spring`. Pendientes de cierre: sincronizar `main` tras verificar que sea un fast-forward; preparar el PDF definitivo de evidencias con las capturas, enlaces y datos del equipo; revisar la mejora estética opcional del detalle JSP y, si se exige, validar instalación en entorno independiente. No constituye una auditoría de seguridad ni una prueba de despliegue externo.
