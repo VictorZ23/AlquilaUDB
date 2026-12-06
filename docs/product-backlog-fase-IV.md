@@ -2,10 +2,10 @@
 
 **Universidad Don Bosco | DWF901 | Equipo 9**
 **Responsable único:** Carlos Víctor Zaun Gómez
-**Corte de seguimiento:** 5 de diciembre de 2026
+**Corte de seguimiento:** 6 de diciembre de 2026
 **Proyecto:** [Repositorio GitHub](https://github.com/VictorZ23/AlquilaUDB)
 **Tablero de trabajo:** [AlquilaUDB en Trello](https://trello.com/b/RFd2vHDY/%F0%9F%9A%80-alquilaudb-proyecto-dwf901) *(privado: las tarjetas se enlazan para trazabilidad, pero pueden exigir autorización).*
-**Versión de código y documentación verificada:** [`57ae562`](https://github.com/VictorZ23/AlquilaUDB/commit/57ae562)
+**Versión de código y documentación verificada:** [`6d4f5b4`](https://github.com/VictorZ23/AlquilaUDB/commit/6d4f5b4)
 
 ## 1. Objetivo del producto
 
@@ -46,7 +46,7 @@ El orden está agrupado por incremento y no representa una nueva priorización n
 | F4-03 | Autenticación ADMIN/VISITANTE, autorización y protección de operaciones administrativas. | Completado | [Tarjeta](https://trello.com/c/m150885y) |
 | F4-04 | Matriz de pruebas, regresión JSP/JSF/REST, automatización y registro de defectos. | Completado | [Tarjeta](https://trello.com/c/U1SKUxKa) |
 | F4-05 | Desplegar y comprobar configuración reproducible y acceso externo seguro. | Abierto: demostración HTTPS temporal verificada; alojamiento permanente no acreditado. | [Tarjeta](https://trello.com/c/192pZD9p) |
-| F4-06 | Entregar README, arquitectura, manuales, API, Release Notes, PDF de evidencias y defensa. | Abierto: documentación publicada; video y entrega formal del Sprint IV pendientes. | [Tarjeta](https://trello.com/c/YijPAp5d) |
+| F4-06 | Entregar README, arquitectura, manuales, API, Release Notes, PDF de evidencias y defensa. | Abierto en Trello: documentación publicada y video grabado; confirmación de entrega formal pendiente. | [Tarjeta](https://trello.com/c/YijPAp5d) |
 | C-III-01 | Revisar README, pruebas, backlog y repositorio al cerrar Fase III. | Abierto en el tablero (seguimiento histórico). | [Tarjeta](https://trello.com/c/tMcSBtSF) |
 | C-III-02 | PDF de evidencias y presentación del Sprint III. | Abierto en el tablero (seguimiento histórico; no implica que no exista un informe). | [Tarjeta](https://trello.com/c/V5z2ndop) |
 
@@ -60,26 +60,10 @@ El orden está agrupado por incremento y no representa una nueva priorización n
 | Regresión JSP/JSF | Pruebas JSP01–02 y JSF01–04 | 6 casos reportados satisfactorios; ambas rutas HTTP 200 |
 | Seguridad REST | Peticiones negativas con `curl` | Anónimo HTTP 401; VISITANTE HTTP 403; ADMIN con JSON inválido HTTP 400 |
 | Acceso externo de demostración | ngrok HTTPS + Google OAuth + teléfono LTE | Catálogo visible en Samsung Browser y búsquedas/detalles confirmados; acceso temporal |
-| Control de versiones | GitHub, ramas `main` y `fase-iv-spring` | Ambas sincronizadas en `57ae562` al corte |
+| Control de versiones | GitHub, ramas `main` y `fase-iv-spring` | Ambas sincronizadas en `6d4f5b4` al corte |
 
-**Archivos de respaldo:** [matriz de pruebas](https://github.com/VictorZ23/AlquilaUDB/blob/main/docs/matriz-pruebas-fase-IV.md), [registro de defectos](https://github.com/VictorZ23/AlquilaUDB/blob/main/docs/registro-defectos-fase-IV.md), [informe final de evidencias](https://github.com/VictorZ23/AlquilaUDB/blob/main/docs/AlquilaUDB_Fase_IV_Informe_Final_Evidencias.pdf), [guion de defensa](https://github.com/VictorZ23/AlquilaUDB/blob/main/docs/AlquilaUDB_Fase_IV_Guion_Defensa_Equipo9.md).
+**Archivos de respaldo:** [matriz de pruebas](https://github.com/VictorZ23/AlquilaUDB/blob/main/docs/matriz-pruebas-fase-IV.md), [registro de defectos](https://github.com/VictorZ23/AlquilaUDB/blob/main/docs/registro-defectos-fase-IV.md), [informe final de evidencias](https://github.com/VictorZ23/AlquilaUDB/blob/main/docs/AlquilaUDB_Fase_IV_Informe_Final_Evidencias.pdf).
 
-## 5. Riesgos y trabajo que permanece abierto
-
-- El acceso remoto mediante ngrok gratuito funcionó para una demostración controlada, pero no demuestra disponibilidad permanente ni un despliegue de producción.
-- Antes de otra demostración debe mantenerse protegida la aplicación, retirar las credenciales expuestas en capturas y verificar que las claves del túnel se hayan rotado. La regla de denegación a una **cuenta Google distinta** no se probó individualmente.
-- La presentación del Sprint IV y la subida del **PDF de entrega al aula digital** deben realizarse según las últimas indicaciones del docente; el video y el enlace de reproducción todavía no se han acreditado.
-- Las dos tarjetas de cierre de Fase III permanecen abiertas en Trello como seguimiento histórico y no se consideran evidencia de fallos de funcionalidad actual.
-
-## 6. Requisitos específicos de la entrega de Fase IV
-
-Según la indicación docente recibida el 5 de diciembre de 2026, el integrante del equipo 9 entregará un **PDF** que identifique al estudiante con su **número de carné** e incluya:
-
-1. Enlace al **video** de presentación de la versión final, con la demostración de la aplicación.
-2. Enlace al [**repositorio GitHub**](https://github.com/VictorZ23/AlquilaUDB).
-3. Enlace al **Product Backlog público**, que podrá ser este documento una vez publicado en el repositorio: `https://github.com/VictorZ23/AlquilaUDB/blob/main/docs/product-backlog-fase-IV.md`.
-
-**Fecha límite comunicada:** domingo **6 de diciembre de 2026, 23:59** (hora local). El presente archivo no sustituye ese PDF con enlaces ni el video.
 
 ---
 
