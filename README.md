@@ -1,660 +1,344 @@
-
-## Configuración necesaria para utilizar el CRUD REST
-
-> [!IMPORTANT]
-> **Las operaciones administrativas de la API REST requieren
-> configurar una clave de acceso en el equipo donde se
-> ejecuta AlquilaUDB.**
->
-> Esta clave no está incluida en GitHub por razones de
-> seguridad. Cada persona que descargue el proyecto
-> debe configurar su propia clave.
-
-### 1. Crear la clave administrativa
-
-En Windows 10 u 11:
-
-1. Presionar `Windows + R`.
-2. Escribir `sysdm.cpl` y presionar Enter.
-3. Abrir **Opciones avanzadas**.
-4. Seleccionar **Variables de entorno**.
-5. En **Variables de usuario**, seleccionar **Nueva**.
-6. Crear la siguiente variable:
-
-**Nombre de la variable:**
-
-`ALQUILAUDB_API_KEY`
-
-**Valor de la variable:**
-
-Una clave propia de al menos 24 caracteres.
-Se recomienda utilizar 32 caracteres o más.
-
-No utilizar una contraseña personal ni publicar
-esta clave en el repositorio.
-
-### 2. Reiniciar el entorno
-
-Después de configurar la variable:
-
-1. Detener Apache Tomcat.
-2. Cerrar completamente NetBeans.
-3. Abrir nuevamente NetBeans.
-4. Iniciar el proyecto AlquilaUDB.
-
-Si Tomcat no reconoce la nueva configuración,
-puede ser necesario cerrar sesión en Windows
-y volver a iniciarla.
-
-### 3. Utilizar el cliente REST
-
-Abrir:
-
-http://localhost:8080/AlquilaUDB/cliente-rest.html
-
-Después:
-
-1. Seleccionar **Administrar viviendas**.
-2. Introducir la clave configurada en Windows
-   en el campo **Clave administrativa (X-API-Key)**.
-3. Utilizar los formularios y botones para
-   agregar, editar o eliminar viviendas.
-
-La clave se envía al servidor mediante
-la cabecera HTTP `X-API-Key`.
-
-### 4. Operaciones públicas y protegidas
-
-| Operación | ¿Requiere clave? |
-|---|---|
-| Consultar viviendas | No |
-| Consultar detalles | No |
-| Consultar reseñas | No |
-| Publicar reseñas | No |
-| Agregar viviendas | Sí |
-| Editar viviendas | Sí |
-| Eliminar viviendas | Sí |
-
-### 5. Posibles errores de autorización
-
-| Código HTTP | Significado |
-|---|---|
-| 401 | No se proporcionó una clave |
-| 403 | La clave proporcionada es incorrecta |
-| 503 | Tomcat no tiene configurada una clave válida |
-
-**Nota de seguridad:**
-
-Esta implementación utiliza una clave administrativa
-compartida con fines académicos y para pruebas locales.
-
-No debe utilizarse como mecanismo de autenticación
-de una aplicación pública sin HTTPS y controles
-adicionales.
-
-Cada instalación de AlquilaUDB puede utilizar
-una clave administrativa distinta.
-
----
-
 # AlquilaUDB
 
 ## Sistema web de gestión de viviendas para estudiantes universitarios
 
-**Universidad Don Bosco**
-**Asignatura:** Desarrollo de Aplicaciones con Web Frameworks (DWF901)
-**Estudiante:** Carlos Víctor Zaun Gómez
-**Proyecto académico — Fases I, II y III**
+**Universidad Don Bosco**  
+**Asignatura:** Desarrollo de Aplicaciones con Web Frameworks (DWF901)  
+**Estudiante:** Carlos Víctor Zaun Gómez  
+**Proyecto académico — Fases I, II, III y IV**  
+**Versión documentada:** rama `fase-iv-spring` (5 de diciembre de 2026)
 
----
+> **Importante — entorno académico local.** Esta versión se ha desarrollado y probado con Java 11, Tomcat 9 y MySQL en `localhost`. Utiliza autenticación HTTP Basic y componentes de Spring 5 / Spring Security 5 que no deben considerarse una configuración lista para producción. Un despliegue externo exige HTTPS, endurecimiento de seguridad y una revisión de dependencias y credenciales.
 
-## 1. Descripción del proyecto
+## 1. Descripción
 
-AlquilaUDB es una aplicación web orientada a la consulta y administración de viviendas destinadas a estudiantes universitarios.
+AlquilaUDB permite consultar y administrar viviendas destinadas a estudiantes universitarios. Incluye registro, listado, búsqueda, actualización y eliminación de viviendas, además de reseñas y calificaciones.
 
-El sistema permite registrar, consultar, actualizar y eliminar viviendas, así como publicar reseñas y calificaciones.
+El desarrollo se realizó en cuatro fases incrementales. Los módulos JSP/JDBC, JSF/JPA y REST/JavaScript se conservan y trabajan sobre la misma base de datos. La Fase IV añade integración con Spring, autenticación y autorización por roles, controles de acceso web, protección CSRF en las operaciones administrativas de los formularios y pruebas automatizadas.
 
-El proyecto se desarrolló de manera incremental durante tres fases, incorporando diferentes tecnologías del ecosistema Java Web.
+## 2. Objetivos y funcionalidades
 
-Durante la Fase III se implementó una API REST que permite utilizar las funcionalidades del sistema desde clientes independientes mediante HTTP y JSON.
+- Consultar viviendas, precios, habitaciones, disponibilidad y detalles.
+- Buscar por título o zona, y filtrar por tipo y disponibilidad desde JSF.
+- Registrar, editar y eliminar viviendas mediante los módulos habilitados.
+- Consultar y publicar reseñas con calificaciones.
+- Ofrecer servicios REST con HTTP y JSON y un cliente HTML/JavaScript independiente.
+- Validar los datos del lado del servidor y gestionar errores HTTP.
+- Exigir el rol **ADMIN** para administrar viviendas y preservar las consultas públicas.
+- Verificar reglas de negocio y autenticación mediante JUnit 5.
 
-También se desarrolló un cliente HTML y JavaScript que consume los servicios REST y permite realizar operaciones CRUD desde el navegador.
+## 3. Tecnologías
 
-## 2. Objetivos
-
-### Objetivo general
-
-Desarrollar una aplicación web para gestionar viviendas estudiantiles, aplicando frameworks Java, persistencia de datos, servicios REST e integración de clientes.
-
-### Objetivos específicos
-
-- Implementar operaciones CRUD sobre viviendas.
-- Consultar viviendas y sus características.
-- Incorporar filtros de búsqueda.
-- Gestionar reseñas y calificaciones.
-- Integrar una base de datos MySQL.
-- Utilizar JDBC, JPA e Hibernate.
-- Desarrollar servicios REST mediante Jersey.
-- Intercambiar información utilizando JSON.
-- Implementar un cliente JavaScript independiente.
-- Incorporar validaciones y manejo de errores.
-- Proteger las operaciones administrativas de la API.
-- Documentar el desarrollo y las pruebas realizadas.
-
-## 3. Tecnologías utilizadas
-
-| Tecnología | Utilización |
+| Tecnología | Función |
 |---|---|
-| Java 11 | Lenguaje principal |
-| Apache Maven | Gestión de dependencias |
-| Apache Tomcat 9 | Servidor de aplicaciones web |
-| NetBeans 11.3 | Entorno de desarrollo |
-| MySQL | Base de datos relacional |
-| XAMPP | Entorno local de MySQL |
-| JDBC | Acceso a datos en la Fase I |
-| JSP y JSTL | Vistas de la Fase I |
-| Servlets | Controladores de la Fase I |
-| JSF 2.3 | Interfaz de la Fase II |
-| CDI / Weld | Gestión de componentes |
-| JPA / Hibernate | Persistencia de la Fase II y III |
-| Jersey 2.48 | Implementación REST |
-| JAX-RS | Definición de servicios HTTP |
-| Jackson | Procesamiento JSON |
-| HTML5 y CSS3 | Interfaces web |
-| JavaScript / fetch() | Cliente REST |
-| Git y GitHub | Control de versiones |
+| Java 11 | Lenguaje y plataforma |
+| Apache Maven | Dependencias, pruebas y construcción del WAR |
+| Apache NetBeans 11.3 | Entorno utilizado durante el desarrollo |
+| Apache Tomcat 9 | Contenedor web compatible con `javax.*` |
+| MySQL y XAMPP | Persistencia local |
+| JDBC, JSP, JSTL y Servlets | Fase I |
+| JSF 2.3, CDI/Weld, JPA e Hibernate 5.6 | Fase II |
+| Jersey 2.48, JAX-RS, Jackson y JavaScript `fetch()` | Fase III |
+| Spring Context 5.3.39 | Inyección de servicios y reglas de validación de la Fase IV |
+| Spring Security Core 5.8.16 | Autenticación y autoridades `ROLE_ADMIN` / `ROLE_VISITANTE` |
+| JUnit Jupiter 5.10.2 y Maven Surefire 3.2.5 | Pruebas automatizadas |
+| Git y GitHub | Control de versiones y documentación |
+
+**Nota de arquitectura:** esta implementación académica usa **Spring Security Core** para autenticar a los usuarios. La autorización REST se implementa mediante un filtro de Jersey, y la de JSP/JSF mediante controles del lado del servidor y un filtro Servlet propio. **No se ha implementado una cadena completa de filtros de Spring Security para toda la aplicación.**
 
 ## 4. Desarrollo por fases
 
-### 4.1. Fase I — JSP, Servlets y JDBC
+### Fase I — JSP, Servlets y JDBC
 
-En la primera fase se implementó una aplicación web basada en el patrón MVC.
+Aplicación MVC con listado, detalles, registro, edición, eliminación, validaciones y DAO JDBC. Durante la Fase IV se protegieron las operaciones administrativas, se cambió la eliminación de GET a POST y se incorporaron tokens CSRF en los formularios de escritura.
 
-Sus principales características incluyen:
+### Fase II — JSF, CDI, JPA e Hibernate
 
-- Listado de viviendas.
-- Consulta de detalles.
-- Registro de viviendas.
-- Edición de viviendas.
-- Eliminación con confirmación.
-- Validaciones básicas.
-- Conexión a MySQL mediante JDBC.
-- Separación entre vistas, controladores y DAO.
+Listado con filtros AJAX, formularios de registro y edición, detalles, reseñas y entidades persistentes. El DAO JPA utiliza Hibernate y conserva la restricción de no eliminar viviendas con reseñas asociadas. Durante la Fase IV se protegieron los formularios administrativos y se incorporó una pantalla independiente `confirmar-eliminacion.xhtml`, con comprobación de ADMIN y CSRF antes de borrar.
 
-Se utilizaron JSP, JSTL y Servlets.
+### Fase III — API REST y cliente JavaScript
 
-### 4.2. Fase II — JSF, CDI, JPA e Hibernate
+Servicios Jersey/JAX-RS para consultar, registrar, actualizar y eliminar viviendas y consultar/publicar reseñas. El cliente `cliente-rest.html` ofrece las operaciones en Firefox mediante `fetch()`.
 
-En la segunda fase se incorporó una nueva capa de presentación mediante JSF y una capa de persistencia mediante JPA e Hibernate.
+La clave compartida `X-API-Key` de esta fase **fue retirada como mecanismo de autorización**. En la versión actual, los cambios administrativos de la API requieren las credenciales del usuario ADMIN.
 
-Se implementaron:
+### Fase IV — Spring, seguridad, calidad y liberación
 
-- Listado de viviendas con JSF.
-- Búsqueda por título y zona.
-- Filtros por tipo y disponibilidad.
-- Registro y edición de viviendas.
-- Consulta de detalles.
-- Eliminación controlada.
-- Reseñas y calificaciones.
-- Validaciones de formularios.
-- Interacciones AJAX.
-- Relaciones entre entidades JPA.
+- `SpringConfig` configura el contexto y detecta los servicios Spring.
+- `SpringInicioListener` inicializa el contexto al desplegar la aplicación y lo cierra al detenerla.
+- `ReglasViviendaService` valida precio finito y positivo y cantidad positiva de habitaciones; se utiliza al registrar y actualizar por REST.
+- `AutenticacionSpringService` lee las credenciales del entorno al iniciar, crea hashes BCrypt y autentica con Spring Security Core. La implementación evita reutilizar instancias `UserDetails` a las que se les hayan borrado las credenciales.
+- `SeguridadApiFilter` controla las operaciones protegidas de la API REST.
+- `SeguridadWebJsFFilter`, `CsrfVivienda` y las comprobaciones del lado del servidor controlan accesos administrativos en JSP/JSF.
+- JUnit 5 prueba reglas de viviendas, decisiones del filtro REST y autenticaciones repetidas.
 
-También se incorporó una regla de integridad que impide eliminar viviendas con reseñas asociadas.
+## 5. Arquitectura resumida
 
-Las funcionalidades de la Fase I se conservaron.
+```text
+Fase I:   JSP / JSTL --------> ViviendaServlet ---> ViviendaDAO (JDBC) ---> MySQL
+Fase II:  JSF ---> Beans CDI ---> ViviendaJpaDAO ---> JPA/Hibernate -------> MySQL
+Fase III: HTML/JS ---> Jersey/JAX-RS ---> ViviendaJpaDAO ---> Hibernate --> MySQL
+Fase IV:  Spring Context + servicios de validación y autenticación
+          Filtro REST (Jersey) + controles web (Servlet/JSF/JSP)
+```
 
-### 4.3. Fase III — API REST y cliente JavaScript
+Las rutas de administración no dependen únicamente de que un botón esté visible u oculto: el servidor comprueba los permisos. Las consultas y reseñas públicas no requieren iniciar sesión.
 
-En la tercera fase se implementó una API REST utilizando Jersey y JAX-RS.
-
-La API permite:
-
-- Consultar viviendas.
-- Consultar una vivienda específica.
-- Registrar viviendas.
-- Actualizar viviendas.
-- Eliminar viviendas.
-- Consultar reseñas.
-- Registrar reseñas.
-- Comprobar el estado de la API.
-
-Las solicitudes utilizan HTTP y JSON.
-
-También se implementaron:
-
-- Validaciones del lado del servidor.
-- Códigos HTTP apropiados.
-- Manejo de errores JSON.
-- Protección administrativa mediante API Key.
-- Cliente consumidor desarrollado con HTML y JavaScript.
-
-Posteriormente, el cliente JavaScript se amplió para incorporar formularios de creación y edición, botones de eliminación y confirmación previa al borrado.
-
-De esta manera, el CRUD REST puede utilizarse desde el navegador sin depender de herramientas como curl.
-
-## 5. Arquitectura del sistema
-
-El proyecto conserva las funcionalidades de las fases anteriores y añade nuevos mecanismos de acceso.
-
-### Fase I
-
-JSP / JSTL → Servlets → DAO JDBC → MySQL
-
-### Fase II
-
-JSF → Managed Beans / CDI → DAO JPA → Hibernate → MySQL
-
-### Fase III
-
-Cliente HTML / JavaScript
-↓
-HTTP / JSON
-↓
-Jersey / JAX-RS
-↓
-Recursos REST y filtros
-↓
-ViviendaJpaDAO
-↓
-JPA / Hibernate
-↓
-MySQL
-
-Los diferentes módulos utilizan la misma base de datos.
-
-## 6. Estructura principal del proyecto
+## 6. Estructura principal
 
 ```text
 AlquilaUDB/
 ├── database/
 │   └── alquilaudb.sql
-│
 ├── docs/
 │   ├── api-rest-fase-III.md
 │   ├── matriz-pruebas-fase-II.md
 │   ├── matriz-pruebas-fase-III.md
-│   ├── product-backlog-fase-II.md
-│   └── product-backlog-fase-III.md
-│
+│   ├── FASE_IV_SEGURIDAD_Y_PRUEBAS.md
+│   ├── matriz-pruebas-fase-IV.md
+│   └── ... otros documentos y backlog
 ├── src/
-│   └── main/
-│       ├── java/
-│       │   └── com/alquilaudb/
-│       │       ├── api/
-│       │       ├── bean/
-│       │       ├── controller/
-│       │       ├── dao/
-│       │       ├── jpa/
-│       │       └── model/
-│       │
-│       ├── resources/
-│       │
-│       └── webapp/
-│           ├── css/
-│           ├── cliente-rest.html
-│           ├── viviendas-jpa.xhtml
-│           ├── registrar-vivienda.xhtml
-│           ├── editar-vivienda.xhtml
-│           ├── detalle-vivienda.xhtml
-│           ├── resenas.xhtml
-│           └── archivos JSP de la Fase I
-│
+│   ├── main/
+│   │   ├── java/com/alquilaudb/
+│   │   │   ├── api/
+│   │   │   ├── bean/
+│   │   │   ├── controller/
+│   │   │   ├── dao/
+│   │   │   ├── jpa/
+│   │   │   ├── model/
+│   │   │   ├── seguridad/
+│   │   │   └── spring/
+│   │   ├── resources/
+│   │   └── webapp/
+│   │       ├── cliente-rest.html
+│   │       ├── viviendas-jpa.xhtml
+│   │       ├── editar-vivienda.xhtml
+│   │       ├── registrar-vivienda.xhtml
+│   │       ├── confirmar-eliminacion.xhtml
+│   │       ├── resenas.xhtml
+│   │       ├── css/
+│   │       └── archivos JSP
+│   └── test/java/com/alquilaudb/
+│       ├── api/SeguridadApiFilterTest.java
+│       └── spring/servicio/
+│           ├── ReglasViviendaServiceTest.java
+│           └── AutenticacionSpringServiceTest.java
 ├── pom.xml
 └── README.md
 ```
 
-La estructura representa los principales módulos del proyecto.
+La lista resume los archivos principales y no pretende ser un inventario exhaustivo del repositorio.
 
 ## 7. Base de datos
 
-El proyecto utiliza la base de datos:
+La base de datos local se llama `alquilaudb`. El script `database/alquilaudb.sql` permite preparar la estructura inicial.
 
-`alquilaudb`
+- **vivienda:** ID, título, tipo, dirección, zona, precio, habitaciones, descripción y disponibilidad.
+- **resena:** ID, vivienda relacionada, autor, calificación, comentario y fecha.
 
-El archivo:
+Las reseñas están relacionadas con las viviendas. La regla de integridad del módulo JPA impide eliminar una vivienda que tenga reseñas asociadas.
 
-`database/alquilaudb.sql`
+El acceso a la base de datos se configura en los componentes JDBC y en la unidad JPA `AlquilaUDBPU`. **Antes de ejecutar en otra computadora, revisa ambas configuraciones**, el host, el usuario y la contraseña de MySQL. No traslades a un servidor externo cuentas locales sin contraseña ni publiques secretos en Git.
 
-contiene el script para preparar la estructura utilizada por la aplicación.
+## 8. Instalación local
 
-### Tabla vivienda
+### 8.1. Requisitos
 
-Almacena:
+- JDK 11 instalado y seleccionado en NetBeans/Maven.
+- Apache Tomcat 9 y una instalación compatible de NetBeans o Maven.
+- MySQL local (durante el desarrollo se utilizó XAMPP).
+- Navegador actual, por ejemplo Firefox.
 
-- Identificador.
-- Título.
-- Tipo.
-- Dirección.
-- Zona.
-- Precio.
-- Habitaciones.
-- Descripción.
-- Disponibilidad.
+### 8.2. Obtener la versión de la Fase IV
 
-### Tabla resena
-
-Almacena:
-
-- Identificador.
-- Vivienda relacionada.
-- Autor.
-- Calificación.
-- Comentario.
-- Fecha.
-
-Las reseñas se relacionan con las viviendas mediante una clave foránea.
-
-El sistema no permite eliminar una vivienda cuando tiene reseñas asociadas.
-
-## 8. Requisitos para ejecutar el proyecto
-
-Se necesita:
-
-1. JDK 11.
-2. Apache NetBeans 11.3 o un IDE compatible.
-3. Apache Maven.
-4. Apache Tomcat 9.
-5. MySQL.
-6. Un navegador web moderno.
-
-Durante el desarrollo se utilizó XAMPP para ejecutar MySQL localmente.
-
-## 9. Instalación y ejecución
-
-### 9.1. Obtener el proyecto
-
-Clonar el repositorio:
+El desarrollo de la Fase IV está en la rama **`fase-iv-spring`**. Para obtenerla directamente:
 
 ```bash
-git clone https://github.com/VictorZ23/AlquilaUDB.git
+git clone -b fase-iv-spring --single-branch https://github.com/VictorZ23/AlquilaUDB.git
 ```
 
-También puede descargarse desde GitHub.
+Si ya clonaste el repositorio, cambia a esa rama antes de compilar. No asumas que `main` contiene todavía todos los incrementos de la Fase IV.
 
-### 9.2. Preparar MySQL
+### 8.3. Preparar MySQL
 
-1. Iniciar MySQL desde XAMPP.
-2. Abrir phpMyAdmin.
-3. Importar el script `database/alquilaudb.sql`.
-4. Verificar que exista la base de datos `alquilaudb`.
-5. Comprobar que se hayan creado las tablas necesarias.
+1. Inicia MySQL en XAMPP.
+2. Abre phpMyAdmin y prepara la base `alquilaudb` con `database/alquilaudb.sql`.
+3. Comprueba que las tablas necesarias estén creadas.
+4. Revisa los parámetros de conexión del DAO JDBC y de la unidad JPA `AlquilaUDBPU` para que coincidan con tu instalación.
 
-### 9.3. Configurar la conexión
+### 8.4. Configurar los usuarios de prueba
 
-Revisar las configuraciones de acceso a MySQL utilizadas por JDBC y JPA.
+**La API Key antigua ya no se utiliza.** No configures `ALQUILAUDB_API_KEY` para administrar la versión actual.
 
-La unidad de persistencia JPA se denomina:
+Configura las siguientes **variables de entorno de usuario o del sistema** en Windows, sin escribir las contraseñas en el código fuente ni en el README:
 
-`AlquilaUDBPU`
+| Variable | Uso | Requisito |
+|---|---|---|
+| `ALQUILAUDB_ADMIN_PASSWORD` | Contraseña del usuario `admin` (`ROLE_ADMIN`) | Al menos 12 caracteres |
+| `ALQUILAUDB_VISITANTE_PASSWORD` | Contraseña del usuario `visitante` (`ROLE_VISITANTE`) | Al menos 12 caracteres si se habilita |
 
-La aplicación utiliza persistencia local con Hibernate.
+En Windows 10/11: presiona **Win + R**, escribe `sysdm.cpl`, abre **Opciones avanzadas → Variables de entorno** y crea las variables. Elige valores propios. `visitante` permite probar las denegaciones por rol, pero no tiene permisos de administración.
 
-Las credenciales y parámetros deben ajustarse al entorno donde se ejecutará el proyecto.
+**Después de configurar o modificar las variables:** detén Tomcat, cierra completamente NetBeans y vuelve a abrirlo antes de iniciar la aplicación. Spring obtiene las credenciales al inicializarse; cambiar una variable en Windows no actualiza automáticamente un proceso Java ya iniciado.
 
-No deben publicarse contraseñas reales en el repositorio.
+### 8.5. Compilar, probar y ejecutar
 
-### 9.4. Abrir el proyecto
+En NetBeans:
 
-1. Abrir NetBeans.
-2. Seleccionar File → Open Project.
-3. Elegir la carpeta AlquilaUDB.
-4. Comprobar que Maven cargue las dependencias.
-5. Configurar Apache Tomcat 9 como servidor.
+1. Abre el proyecto Maven.
+2. Configura Tomcat 9.
+3. Detén Tomcat antes de **Clean and Build**.
+4. Ejecuta **Test** o **Clean and Build** y verifica los resultados.
+5. Ejecuta el proyecto con **Run**.
 
-### 9.5. Compilar
-
-Desde NetBeans:
-
-1. Detener Tomcat si se encuentra ejecutándose.
-2. Seleccionar Clean and Build.
-3. Comprobar que aparezca BUILD SUCCESS.
-4. Ejecutar el proyecto mediante Run.
-
-También puede compilarse desde la carpeta principal mediante:
+Desde una terminal que tenga Maven instalado y disponible en `PATH`:
 
 ```bash
-mvn clean package
+mvn clean verify
 ```
 
-### 9.6. Acceder a la aplicación
+El archivo WAR se genera en:
 
-Las direcciones corresponden a Tomcat ejecutándose localmente en el puerto 8080.
+```text
+target/AlquilaUDB-1.0-SNAPSHOT.war
+```
 
-**Módulo JSF:**
+En el entorno de desarrollo, NetBeans desplegó la aplicación bajo `/AlquilaUDB`. Si instalas manualmente el WAR con su nombre original en otro Tomcat, el contexto puede llamarse `/AlquilaUDB-1.0-SNAPSHOT`. Para conservar `/AlquilaUDB`, puedes desplegarlo como `AlquilaUDB.war` y ajustar el contexto si es necesario.
 
-http://localhost:8080/AlquilaUDB/viviendas-jpa.xhtml
+**Despliegue local manual del WAR (opcional):** con Tomcat detenido, copia el WAR generado a la carpeta `webapps` de tu instalación de Tomcat. Si deseas conservar el contexto `/AlquilaUDB`, renombra la copia a `AlquilaUDB.war`. Asegúrate antes de que MySQL esté disponible y de que Tomcat herede las variables de entorno administrativas. Inicia Tomcat y comprueba `/AlquilaUDB/api/estado` y `/AlquilaUDB/api/viviendas`. Para evitar conflictos entre despliegues, no mantengas simultáneamente una aplicación configurada desde NetBeans y otra copia manual con el mismo contexto.
 
-**Cliente REST JavaScript:**
+**La compilación y el empaquetado fueron comprobados en el entorno local. No se ha acreditado todavía una instalación independiente en otra computadora ni un despliegue de producción.**
 
-http://localhost:8080/AlquilaUDB/cliente-rest.html
+## 9. Direcciones locales
 
-**Estado de la API:**
+Con Tomcat en el puerto 8080 y contexto `/AlquilaUDB`:
 
-http://localhost:8080/AlquilaUDB/api/estado
+| Módulo | Dirección |
+|---|---|
+| JSP / JDBC | `http://localhost:8080/AlquilaUDB/vivienda` |
+| JSF / JPA | `http://localhost:8080/AlquilaUDB/viviendas-jpa.xhtml` |
+| Cliente REST | `http://localhost:8080/AlquilaUDB/cliente-rest.html` |
+| API activa | `http://localhost:8080/AlquilaUDB/api/estado` |
+| Listado JSON | `http://localhost:8080/AlquilaUDB/api/viviendas` |
+| Verificación Spring | `http://localhost:8080/AlquilaUDB/spring/estado` |
 
-**Listado JSON de viviendas:**
+El endpoint `/api/estado` todavía puede devolver `"fase":"III"`; ese indicador corresponde a su creación en la Fase III y **no significa que falten las implementaciones de la Fase IV**.
 
-http://localhost:8080/AlquilaUDB/api/viviendas
+## 10. API REST y permisos
 
-## 10. Endpoints REST
+**Base:** `http://localhost:8080/AlquilaUDB/api`
 
-La dirección base es:
-
-`http://localhost:8080/AlquilaUDB/api`
-
-| Método | Ruta | Descripción | Acceso |
+| Método | Ruta | Función | Acceso |
 |---|---|---|---|
-| GET | /estado | Estado de la API | Público |
-| GET | /viviendas | Listar viviendas | Público |
-| GET | /viviendas/{id} | Consultar vivienda | Público |
-| POST | /viviendas | Registrar vivienda | Administrativo |
-| PUT | /viviendas/{id} | Actualizar vivienda | Administrativo |
-| DELETE | /viviendas/{id} | Eliminar vivienda | Administrativo |
-| GET | /viviendas/{id}/resenas | Consultar reseñas | Público |
-| POST | /viviendas/{id}/resenas | Registrar reseña | Público |
+| GET | `/estado` | Estado de API | Público |
+| GET | `/viviendas` | Listar | Público |
+| GET | `/viviendas/{id}` | Detalle | Público |
+| POST | `/viviendas` | Registrar | ADMIN |
+| PUT | `/viviendas/{id}` | Actualizar | ADMIN |
+| DELETE | `/viviendas/{id}` | Eliminar | ADMIN |
+| GET | `/viviendas/{id}/resenas` | Consultar reseñas | Público |
+| POST | `/viviendas/{id}/resenas` | Publicar reseña | Público |
 
-### Ejemplo de consulta
+La autenticación administrativa se realiza mediante cabecera HTTP `Authorization: Basic`, validada con Spring Security Core. **El servidor no concede permisos por incluir únicamente `X-API-Key`**.
+
+### Ejemplos locales de lectura
 
 ```bash
 curl -i http://localhost:8080/AlquilaUDB/api/viviendas
+curl -i http://localhost:8080/AlquilaUDB/api/viviendas/1/resenas
 ```
 
-La respuesta correcta devuelve HTTP 200 y una colección JSON.
+### Comprobación de autenticación sin modificar registros
 
-### Ejemplo de registro de reseña
+El siguiente cuerpo JSON está incompleto deliberadamente. Si ADMIN se autentica correctamente, el servidor responde HTTP 400 por faltar el título, sin registrar una vivienda:
 
-```json
-{
-  "autor": "Estudiante",
-  "calificacion": 5,
-  "comentario": "La vivienda se encuentra en buenas condiciones."
-}
+```bash
+curl -i -u admin -H "Content-Type: application/json" -d '{}' http://localhost:8080/AlquilaUDB/api/viviendas
 ```
 
-Para conocer todos los parámetros y las reglas de validación, consultar:
+El comando solicita la contraseña de `admin` sin exigir que se escriba en el historial del terminal. Con `visitante` y su contraseña correcta, el mismo POST debe responder HTTP 403 por falta de autorización.
 
-[Documentación REST de la Fase III](docs/api-rest-fase-III.md)
+### Códigos de respuesta habituales
 
-## 11. Seguridad de la API
-
-Las operaciones administrativas sobre viviendas requieren una clave de acceso.
-
-El servidor obtiene la clave mediante la variable de entorno:
-
-`ALQUILAUDB_API_KEY`
-
-La clave configurada debe tener al menos 24 caracteres.
-
-Los clientes autorizados envían la credencial en la cabecera:
-
-`X-API-Key`
-
-### Configuración local
-
-En Windows:
-
-1. Abrir Variables de entorno.
-2. Crear la variable de usuario `ALQUILAUDB_API_KEY`.
-3. Asignarle una clave segura de al menos 24 caracteres.
-4. Reiniciar NetBeans y Tomcat para que reciban la configuración.
-
-No incluir la clave en archivos versionados.
-
-### Respuestas de seguridad
-
-| HTTP | Situación |
+| Código | Interpretación |
 |---|---|
-| 401 | Falta la credencial administrativa |
-| 403 | La credencial es incorrecta |
-| 503 | La clave del servidor no está configurada correctamente |
-
-La autorización no elimina las reglas de negocio.
-
-Por ejemplo, una solicitud autorizada para eliminar una vivienda con reseñas sigue recibiendo HTTP 409.
-
-Este mecanismo es una protección básica para el entorno académico local.
-
-No debe considerarse suficiente para publicar la aplicación en Internet sin HTTPS y controles adicionales.
-
-## 12. Cliente REST JavaScript
-
-El archivo:
-
-`src/main/webapp/cliente-rest.html`
-
-implementa una interfaz independiente de JSF.
-
-### Funciones públicas
-
-- Consultar viviendas.
-- Consultar detalles.
-- Consultar reseñas.
-- Registrar reseñas.
-- Actualizar información.
-- Mostrar mensajes de carga y error.
-
-### Administración de viviendas
-
-El cliente incorpora el botón:
-
-**Administrar viviendas**
-
-Desde esa sección se pueden realizar las siguientes operaciones:
-
-- Agregar viviendas mediante POST.
-- Editar viviendas mediante PUT.
-- Eliminar viviendas mediante DELETE.
-- Confirmar las eliminaciones.
-- Visualizar mensajes de error y éxito.
-
-Las operaciones protegidas requieren introducir la clave administrativa.
-
-La clave no se almacena de forma persistente en el navegador.
-
-### Disponibilidad
-
-El formulario permite seleccionar si una vivienda está disponible.
-
-Actualmente, las respuestas GET no incluyen el valor de `disponible`.
-
-Por esta razón, al editar una vivienda, el usuario debe seleccionar explícitamente su disponibilidad antes de guardar.
-
-## 13. Validaciones y errores
-
-La API valida los datos antes de realizar operaciones sobre la base de datos.
-
-Entre las validaciones se incluyen:
-
-- Longitud de títulos y direcciones.
-- Precios positivos.
-- Cantidad válida de habitaciones.
-- Calificaciones enteras entre 1 y 5.
-- Longitud de comentarios.
-- Identificadores positivos.
-- Existencia de recursos.
-- Restricciones de integridad.
-
-También se incorporaron manejadores de errores para JSON malformado y tipos de contenido incompatibles.
-
-### Principales códigos HTTP
-
-| Código | Significado |
-|---|---|
-| 200 | Operación correcta |
+| 200 | Consulta o actualización correcta, según operación |
 | 201 | Recurso creado |
-| 204 | Recurso eliminado |
-| 400 | Solicitud incorrecta |
-| 401 | Credencial ausente |
-| 403 | Credencial incorrecta |
-| 404 | Recurso inexistente |
-| 409 | Conflicto de integridad |
-| 415 | Tipo de contenido incompatible |
-| 503 | Seguridad administrativa no configurada |
+| 204 | Eliminación REST correcta, según operación |
+| 400 | Datos inválidos o incompletos |
+| 401 | Sin autenticación o credenciales incorrectas |
+| 403 | Autenticado sin permisos o solicitud administrativa rechazada por CSRF |
+| 404 | Identificador inexistente |
+| 409 | Conflicto de integridad, por ejemplo vivienda con reseñas |
+| 415 | Tipo de contenido no compatible |
+| 503 | Servicio de autenticación no configurado/disponible |
 
-Los errores controlados se representan mediante objetos JSON.
+La API entrega respuestas de error JSON en sus rutas. Las páginas JSP/JSF pueden mostrar mensajes de la vista o respuestas del servidor, y no necesariamente el mismo formato JSON.
 
-## 14. Pruebas realizadas
+## 11. Uso de las interfaces
 
-Durante la Fase III se comprobaron:
+### Cliente REST (`cliente-rest.html`)
 
-- Consultas REST.
-- Registro de viviendas.
-- Actualización de viviendas.
-- Eliminación de viviendas.
-- Registro y consulta de reseñas.
-- Validaciones de datos.
-- Recursos inexistentes.
-- JSON malformado.
-- Tipos de contenido incompatibles.
-- Seguridad administrativa.
-- Restricciones de integridad.
-- Persistencia del campo disponible.
-- Recuperación del cliente ante fallos de conexión.
+Las consultas y reseñas permanecen públicas. En **Administrar viviendas**, introduce el usuario `admin` y su contraseña para crear, editar o eliminar. Las credenciales administrativas no se guardan de forma persistente en `localStorage` por el cliente elaborado en esta fase.
 
-Las pruebas LIM-01 a LIM-10 fueron completadas.
+`visitante` puede consultar viviendas, pero no administrar. El campo `disponible` no forma parte de las respuestas GET utilizadas por el cliente actual: en la edición REST debe seleccionarse expresamente cuando el formulario lo solicite.
 
-La ampliación administrativa del cliente JavaScript se encuentra implementada. Sus pruebas individuales y evidencias visuales se registran por separado en la matriz de pruebas.
+### JSP / Servlets
 
-## 15. Documentación del proyecto
+Las consultas son públicas. Los formularios administrativos requieren ADMIN. Para crear o actualizar se envía un POST con token CSRF de sesión. La eliminación **ya no se realiza mediante GET**; se tramita mediante POST protegido. Un enlace antiguo de eliminación por GET debe devolver HTTP 405.
 
-### Fase II
+### JSF / JPA
 
-- [Matriz de pruebas](docs/matriz-pruebas-fase-II.md)
-- [Product Backlog](docs/product-backlog-fase-II.md)
+El listado, los filtros y las reseñas son públicos. Registro y edición requieren ADMIN. El botón Eliminar lleva a `confirmar-eliminacion.xhtml`, protegida por ADMIN; su confirmación usa un POST y controles CSRF del servidor. La restricción del DAO impide eliminar viviendas con reseñas asociadas.
 
-### Fase III
+## 12. Validaciones
 
-- [Documentación técnica de la API REST](docs/api-rest-fase-III.md)
-- [Matriz de pruebas](docs/matriz-pruebas-fase-III.md)
-- [Product Backlog](docs/product-backlog-fase-III.md)
+Entre las reglas de negocio y validaciones del proyecto se incluyen texto obligatorio, tipos válidos de vivienda, precios positivos y finitos, cantidad positiva de habitaciones, identificadores válidos, reseñas con calificación permitida y restricciones de integridad.
 
-La documentación contiene los criterios de aceptación, las pruebas y el estado de las funcionalidades implementadas.
+La Fase IV incorpora `ReglasViviendaService` de Spring en el registro y actualización realizados por la API REST. Las validaciones de JSP/JSF y las restricciones de persistencia siguen teniendo sus propias implementaciones: no debe asumirse que todas las rutas utilizan exactamente el mismo servicio Spring.
 
-## 16. Limitaciones y mejoras futuras
+## 13. Pruebas realizadas y evidencias
 
-Entre las mejoras identificadas se encuentran:
+El **5 de diciembre de 2026**, en el entorno de desarrollo, se ejecutaron **39 pruebas JUnit con 0 fallos, 0 errores y 0 omitidas**. Maven completó la compilación y generó `target/AlquilaUDB-1.0-SNAPSHOT.war` con `BUILD SUCCESS`.
 
-- Incorporar el campo disponible a las respuestas GET.
-- Implementar autenticación con usuarios y roles.
-- Utilizar HTTPS en un despliegue público.
-- Añadir protección contra publicaciones abusivas de reseñas.
-- Incorporar pruebas automatizadas.
-- Ampliar las evidencias individuales del CRUD JavaScript.
+La matriz de la Fase IV recoge, entre otras, estas evidencias manuales:
 
-## 17. Conclusión
+- GET públicos de viviendas, detalles y reseñas con HTTP 200.
+- Publicación pública de reseñas mediante REST con HTTP 201 y persistencia posterior.
+- Autenticación REST: HTTP 401 sin credenciales, HTTP 403 para VISITANTE intentando administrar y solicitudes de ADMIN aceptadas.
+- Autenticaciones consecutivas de ADMIN tras corregir la reutilización de `UserDetails`.
+- Acceso administrativo JSP y JSF comprobado con roles; consulta pública conservada.
+- Eliminación JSP por GET impedida con HTTP 405.
+- POST JSP sin token CSRF rechazado con HTTP 403; formulario legítimo de ADMIN funcionando.
+- Eliminación JSF autorizada de registros temporales y persistencia de registros originales comprobada.
+- Token CSRF JSF manipulado rechazado, conservando la vivienda; posterior eliminación normal autorizada de la vivienda temporal.
 
-AlquilaUDB evolucionó desde una aplicación Java Web basada en JSP, Servlets y JDBC hacia una solución que incorpora JSF, CDI, JPA, Hibernate, servicios REST y un cliente JavaScript independiente.
+**39 pruebas aprobadas no equivalen a cobertura total del sistema ni a una auditoría de seguridad.** Las pruebas integradas en navegador y las peticiones `curl` complementan la batería automatizada.
 
-La implementación conserva la integración con MySQL y reutiliza las reglas de negocio desarrolladas en las fases anteriores.
+Consultar:
 
-La Fase III permite consumir la información mediante HTTP y JSON, incorporando operaciones CRUD, validaciones, manejo de errores y controles básicos de seguridad.
+- [Matriz de pruebas — Fase IV](docs/matriz-pruebas-fase-IV.md).
+- [Seguridad y evidencias — Fase IV](docs/FASE_IV_SEGURIDAD_Y_PRUEBAS.md).
+- [Matriz de pruebas — Fase III](docs/matriz-pruebas-fase-III.md).
+- [Documentación técnica REST — Fase III](docs/api-rest-fase-III.md).
+- [Matriz de pruebas — Fase II](docs/matriz-pruebas-fase-II.md).
 
-El cliente JavaScript ampliado permite demostrar las principales operaciones directamente desde el navegador.
+## 14. Limitaciones y trabajo futuro
 
-El proyecto documenta así la integración entre frontend, servicios web y persistencia de datos.
+- **Uso local:** HTTP Basic transporta credenciales de forma recuperable si no se utiliza HTTPS. No publicar el proyecto por HTTP en Internet.
+- **Seguridad web:** los filtros y controles desarrollados son una solución académica; se requiere una revisión integral de sesiones, CSRF, configuración de cookies, límites de intentos, cabeceras, dependencias y despliegue antes de producción.
+- **Dependencias:** la aplicación utiliza versiones antiguas de Spring, Spring Security y otros componentes compatibles con Java 11/Tomcat 9; revisar soporte y actualizaciones antes de una publicación externa.
+- **Usuarios de prueba:** credenciales procedentes de variables de entorno; no existe una plataforma completa de gestión de cuentas, recuperación de contraseñas o auditoría de accesos.
+- **Datos:** las respuestas REST GET de viviendas no incluyen actualmente `disponible`; el cliente debe gestionar expresamente ese campo al editar.
+- **API de estado:** el campo `fase` puede seguir indicando III; es un indicador pendiente de actualización, no un fallo de la API.
+- **Reseñas:** falta protección adicional frente a envíos abusivos y moderación.
+- **Liberación:** falta validar de manera independiente un entorno limpio y documentar la configuración definitiva de producción.
 
----
+## 15. Conclusión
 
-**Repositorio oficial:**
-https://github.com/VictorZ23/AlquilaUDB
+AlquilaUDB integra JSP, Servlets y JDBC; JSF, CDI, JPA e Hibernate; servicios REST con Jersey y un cliente JavaScript; y, durante la Fase IV, servicios Spring, autenticación por roles, protección de operaciones administrativas y pruebas JUnit.
+
+Las principales funcionalidades se comprobaron en el entorno local y el proyecto genera un archivo WAR. La documentación distingue las evidencias verificadas de los controles que necesitarían revisión adicional antes de utilizar la aplicación en producción.
+
+**Repositorio:** https://github.com/VictorZ23/AlquilaUDB  
+**Rama de la Fase IV:** `fase-iv-spring`
