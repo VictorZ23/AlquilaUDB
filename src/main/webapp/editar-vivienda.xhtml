@@ -14,364 +14,529 @@
 </f:metadata>
 
 <h:head>
-
     <title>Editar vivienda - AlquilaUDB</title>
-
     <meta charset="UTF-8" />
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1" />
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f5f6fa;
-            margin: 35px;
-            color: #243b55;
+    <link rel="stylesheet" type="text/css"
+          href="css/estilo-fase2.css" />
+    <link rel="stylesheet" type="text/css"
+          href="css/alquila-final.css" />
+
+    <style type="text/css">
+        body.pagina-formulario-jsf {
+            margin: 0;
+            background: #f2f6f9;
+            color: #122e43;
+            font-family: "Segoe UI", Arial, sans-serif;
         }
 
-        .contenedor {
-            max-width: 650px;
-            background-color: white;
+        .pagina-formulario-jsf .hero-app {
+            padding: 30px 35px;
+        }
+
+        .pagina-formulario-jsf .hero-app h1 {
+            margin: 6px 0 10px;
+            color: white !important;
+        }
+
+        .pagina-formulario-jsf .hero-app p {
+            color: #e2f3f5;
+        }
+
+        .pagina-formulario-jsf .layout-form {
+            max-width: 850px;
+            margin: 24px auto 0;
+        }
+
+        .pagina-formulario-jsf .tarjeta-formulario {
+            background: white;
+            border: 1px solid #dce7ed;
+            border-radius: 16px;
             padding: 30px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
+            box-shadow: 0 14px 44px rgba(25,55,75,.075);
         }
 
-        .campo {
-            margin-bottom: 18px;
+        .pagina-formulario-jsf .tarjeta-formulario h2 {
+            margin: 0 0 6px;
+            color: #10354c;
+            font-size: 23px;
         }
 
-        .etiqueta {
+        .pagina-formulario-jsf .ayuda-formulario {
+            margin: 0 0 22px;
+            color: #4b6474;
+        }
+
+        .pagina-formulario-jsf .grid-formulario {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px 20px;
+        }
+
+        .pagina-formulario-jsf .campo {
+            margin: 0;
+            min-width: 0;
+        }
+
+        .pagina-formulario-jsf .campo-ancho {
+            grid-column: 1 / -1;
+        }
+
+        .pagina-formulario-jsf .etiqueta {
             display: block;
-            font-weight: bold;
-            margin-bottom: 6px;
+            margin: 0 0 6px;
+            color: #29485a;
+            font-weight: 700;
         }
 
-        .entrada {
-            width: 100%;
-            padding: 10px;
+        .pagina-formulario-jsf .entrada {
             box-sizing: border-box;
-            border: 1px solid #aaa;
-            border-radius: 4px;
-        }
-
-        .error {
-            color: #b00020;
             display: block;
-            margin-top: 5px;
-            font-size: 13px;
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 12px;
+            border: 1px solid #b8cbd5;
+            border-radius: 10px;
+            background: white;
+            color: #122e43;
+            font: inherit;
         }
 
-        .boton {
+        .pagina-formulario-jsf textarea.entrada {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .pagina-formulario-jsf .entrada:focus {
+            outline: 3px solid rgba(18,132,139,.17);
+            border-color: #12848b;
+        }
+
+        .pagina-formulario-jsf .error {
+            display: block;
+            margin-top: 6px;
+            color: #a52137;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .pagina-formulario-jsf .opcion-disponible {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 13px;
+            background: #f5fafb;
+            border: 1px solid #dce7ed;
+            border-radius: 10px;
+        }
+
+        .pagina-formulario-jsf .opcion-disponible label {
+            margin: 0;
+        }
+
+        .pagina-formulario-jsf .acciones-formulario {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .pagina-formulario-jsf .boton {
             padding: 12px 20px;
-            background-color: #243b55;
+            min-height: 44px;
+            background: #14617a;
             color: white;
-            border: none;
-            border-radius: 4px;
+            border: 1px solid #0a455a;
+            border-radius: 10px;
+            font: inherit;
+            font-weight: 700;
             cursor: pointer;
         }
 
-        .enlace {
+        .pagina-formulario-jsf .boton:hover {
+            background: #0a455a;
+        }
+
+        .pagina-formulario-jsf .enlace-volver {
             display: inline-block;
-            margin-top: 20px;
+            padding: 10px 15px;
+            background: #f7fafb;
+            color: #0a455a;
+            border: 1px solid #bfd0d9;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .pagina-formulario-jsf .enlace-volver:hover {
+            background: #e7f1f5;
+        }
+
+        .pagina-formulario-jsf .identificador {
+            margin: 0 0 20px;
+            padding: 10px 14px;
+            background: #eff6fa;
+            border-radius: 10px;
+            color: #18465f;
+        }
+
+        @media (max-width: 700px) {
+            .pagina-formulario-jsf .tarjeta-formulario {
+                padding: 20px 16px;
+            }
+
+            .pagina-formulario-jsf .grid-formulario {
+                grid-template-columns: 1fr;
+            }
+
+            .pagina-formulario-jsf .hero-app {
+                padding: 24px 20px;
+            }
         }
     </style>
-
 </h:head>
 
-<h:body>
-
-    <h1>Editar vivienda</h1>
-
-    <h:panelGroup rendered="#{empty editarViviendaBean.vivienda}">
-        <p>No se encontró la vivienda solicitada.</p>
-        <a href="viviendas-jpa.xhtml">
-            Volver al listado
-        </a>
-    </h:panelGroup>
-
-    <h:panelGroup rendered="#{not empty editarViviendaBean.vivienda}">
-
-        <div class="contenedor">
-
-            <h:form id="formulario">
-
-                <h:messages
-                    globalOnly="true"
-                    styleClass="error" />
-
-                <p>
-                    <strong>ID de vivienda:</strong>
-                    <h:outputText
-                        value="#{editarViviendaBean.vivienda.id}" />
-                </p>
-
-                <!-- TITULO -->
-
-                <div class="campo">
-
-                    <h:outputLabel
-                        for="titulo"
-                        value="Título:"
-                        styleClass="etiqueta" />
-
-                    <h:inputText
-                        id="titulo"
-                        value="#{editarViviendaBean.vivienda.titulo}"
-                        required="true"
-                        requiredMessage="El título es obligatorio."
-                        validatorMessage="El título debe tener entre 5 y 100 caracteres."
-                        styleClass="entrada">
-
-                        <f:validateLength
-                            minimum="5"
-                            maximum="100" />
-
-                        <f:ajax
-                            event="blur"
-                            execute="@this"
-                            render="mensajeTitulo" />
-
-                    </h:inputText>
-
-                    <h:panelGroup
-                        id="mensajeTitulo"
-                        layout="block">
-
-                        <h:message
-                            for="titulo"
-                            styleClass="error" />
-
-                    </h:panelGroup>
-
-                </div>
-
-                <!-- TIPO -->
-
-                <div class="campo">
-
-                    <h:outputLabel
-                        for="tipo"
-                        value="Tipo de vivienda:"
-                        styleClass="etiqueta" />
-
-                    <h:selectOneMenu
-                        id="tipo"
-                        value="#{editarViviendaBean.vivienda.tipo}"
-                        required="true"
-                        requiredMessage="Selecciona un tipo de vivienda."
-                        styleClass="entrada">
-
-                        <f:selectItem
-                            itemLabel="Selecciona una opción"
-                            itemValue=""
-                            noSelectionOption="true" />
-
-                        <f:selectItem
-                            itemLabel="Casa"
-                            itemValue="Casa" />
-
-                        <f:selectItem
-                            itemLabel="Apartamento"
-                            itemValue="Apartamento" />
-
-                        <f:selectItem
-                            itemLabel="Habitación"
-                            itemValue="Habitación" />
-
-                    </h:selectOneMenu>
-
-                    <h:message
-                        for="tipo"
-                        styleClass="error" />
-
-                </div>
-
-                <!-- DIRECCION -->
-
-                <div class="campo">
-
-                    <h:outputLabel
-                        for="direccion"
-                        value="Dirección:"
-                        styleClass="etiqueta" />
-
-                    <h:inputText
-                        id="direccion"
-                        value="#{editarViviendaBean.vivienda.direccion}"
-                        required="true"
-                        requiredMessage="La dirección es obligatoria."
-                        validatorMessage="La dirección debe tener entre 5 y 150 caracteres."
-                        styleClass="entrada">
-
-                        <f:validateLength
-                            minimum="5"
-                            maximum="150" />
-
-                    </h:inputText>
-
-                    <h:message
-                        for="direccion"
-                        styleClass="error" />
-
-                </div>
-
-                <!-- ZONA -->
-
-                <div class="campo">
-
-                    <h:outputLabel
-                        for="zona"
-                        value="Zona:"
-                        styleClass="etiqueta" />
-
-                    <h:inputText
-                        id="zona"
-                        value="#{editarViviendaBean.vivienda.zona}"
-                        required="true"
-                        requiredMessage="La zona es obligatoria."
-                        validatorMessage="La zona debe tener entre 2 y 100 caracteres."
-                        styleClass="entrada">
-
-                        <f:validateLength
-                            minimum="2"
-                            maximum="100" />
-
-                    </h:inputText>
-
-                    <h:message
-                        for="zona"
-                        styleClass="error" />
-
-                </div>
-
-                <!-- PRECIO -->
-
-                <div class="campo">
-
-                    <h:outputLabel
-                        for="precio"
-                        value="Precio mensual ($):"
-                        styleClass="etiqueta" />
-
-                    <h:inputText
-                        id="precio"
-                        value="#{editarViviendaBean.vivienda.precio}"
-                        required="true"
-                        requiredMessage="El precio es obligatorio."
-                        validatorMessage="El precio debe estar entre $0.01 y $100,000.00."
-                        styleClass="entrada">
-
-                        <f:convertNumber locale="en_US" />
-
-                        <f:validateDoubleRange
-                            minimum="0.01"
-                            maximum="100000.00" />
-
-                        <f:ajax
-                            event="blur"
-                            execute="@this"
-                            render="mensajePrecio" />
-
-                    </h:inputText>
-
-                    <h:panelGroup
-                        id="mensajePrecio"
-                        layout="block">
-
-                        <h:message
-                            for="precio"
-                            styleClass="error" />
-
-                    </h:panelGroup>
-
-                </div>
-
-                <!-- HABITACIONES -->
-
-                <div class="campo">
-
-                    <h:outputLabel
-                        for="habitaciones"
-                        value="Número de habitaciones:"
-                        styleClass="etiqueta" />
-
-                    <h:inputText
-                        id="habitaciones"
-                        value="#{editarViviendaBean.vivienda.habitaciones}"
-                        required="true"
-                        requiredMessage="El número de habitaciones es obligatorio."
-                        validatorMessage="Debe indicar entre 1 y 50 habitaciones."
-                        styleClass="entrada">
-
-                        <f:validateLongRange
-                            minimum="1"
-                            maximum="50" />
-
-                        <f:ajax
-                            event="blur"
-                            execute="@this"
-                            render="mensajeHabitaciones" />
-
-                    </h:inputText>
-
-                    <h:panelGroup
-                        id="mensajeHabitaciones"
-                        layout="block">
-
-                        <h:message
-                            for="habitaciones"
-                            styleClass="error" />
-
-                    </h:panelGroup>
-
-                </div>
-
-                <!-- DESCRIPCION -->
-
-                <div class="campo">
-
-                    <h:outputLabel
-                        for="descripcion"
-                        value="Descripción:"
-                        styleClass="etiqueta" />
-
-                    <h:inputTextarea
-                        id="descripcion"
-                        value="#{editarViviendaBean.vivienda.descripcion}"
-                        rows="5"
-                        styleClass="entrada" />
-
-                </div>
-
-                <!-- DISPONIBILIDAD -->
-
-                <div class="campo">
-
-                    <h:selectBooleanCheckbox
-                        id="disponible"
-                        value="#{editarViviendaBean.vivienda.disponible}" />
-
-                    <h:outputLabel
-                        for="disponible"
-                        value=" Vivienda disponible" />
-
-                </div>
-
-                <!-- ACTUALIZAR -->
-
-                <h:commandButton
-                    value="Guardar cambios"
-                    action="#{editarViviendaBean.actualizar}"
-                    styleClass="boton" />
-
-            </h:form>
-
+<h:body styleClass="pagina-formulario-jsf">
+
+    <div class="marco-app">
+
+        <header class="cabecera-app">
+            <a class="marca-app" href="viviendas-jpa.xhtml">
+                <span class="marca-simbolo">AU</span>
+                <span class="marca-texto">
+                    <strong>AlquilaUDB</strong>
+                    <small>Viviendas para estudiantes</small>
+                </span>
+            </a>
+
+            <nav class="navegacion-app"
+                 aria-label="Navegación principal">
+                <a href="viviendas-jpa.xhtml">Catálogo JSF</a>
+                <a href="cliente-rest.html">Cliente REST</a>
+                <a href="vivienda">Vista JSP</a>
+            </nav>
+        </header>
+
+        <section class="hero-app">
+            <span class="sobretitulo">
+                GESTIÓN DE VIVIENDAS · ADMIN
+            </span>
+
+            <h1>Editar una vivienda</h1>
+
+            <p>
+                Actualiza los datos de una vivienda
+                existente sin perder su identificador.
+            </p>
+        </section>
+
+        <div class="barra-orientacion" role="note">
+            <strong>¿Cómo funciona?</strong>
+            Esta pantalla requiere el perfil ADMIN.
+            Modifica únicamente los campos necesarios
+            y pulsa Guardar cambios.
         </div>
 
-    </h:panelGroup>
+        <main class="layout-form">
 
-    <a href="viviendas-jpa.xhtml" class="enlace">
-        Volver al listado de viviendas
-    </a>
+            <!-- VIVIENDA NO ENCONTRADA -->
+            <h:panelGroup
+                rendered="#{empty editarViviendaBean.vivienda}"
+                layout="block">
+
+                <section class="tarjeta-formulario">
+                    <h2>Vivienda no encontrada</h2>
+
+                    <p class="ayuda-formulario">
+                        Comprueba el identificador
+                        seleccionado desde el catálogo.
+                    </p>
+
+                    <a class="enlace-volver"
+                       href="viviendas-jpa.xhtml">
+                        Volver al catálogo
+                    </a>
+                </section>
+
+            </h:panelGroup>
+
+            <!-- VIVIENDA ENCONTRADA -->
+            <h:panelGroup
+                rendered="#{not empty editarViviendaBean.vivienda}"
+                layout="block">
+
+                <section class="tarjeta-formulario">
+
+                    <h2>Información para actualizar</h2>
+
+                    <p class="ayuda-formulario">
+                        Revisa los datos actuales antes de guardar.
+                        Puedes volver al catálogo sin modificar
+                        la vivienda.
+                    </p>
+
+                    <h:form id="formulario">
+
+                        <h:messages
+                            globalOnly="true"
+                            styleClass="error" />
+
+                        <p class="identificador">
+                            <strong>ID de vivienda:</strong>
+                            <h:outputText
+                                value="#{editarViviendaBean.vivienda.id}" />
+                        </p>
+
+                        <div class="grid-formulario">
+
+                            <!-- TÍTULO -->
+                            <div class="campo">
+                                <h:outputLabel
+                                    for="titulo"
+                                    value="Título de la vivienda"
+                                    styleClass="etiqueta" />
+
+                                <h:inputText
+                                    id="titulo"
+                                    value="#{editarViviendaBean.vivienda.titulo}"
+                                    required="true"
+                                    requiredMessage="El título es obligatorio."
+                                    validatorMessage="El título debe tener entre 5 y 100 caracteres."
+                                    styleClass="entrada">
+
+                                    <f:validateLength
+                                        minimum="5"
+                                        maximum="100" />
+
+                                    <f:ajax
+                                        event="blur"
+                                        execute="@this"
+                                        render="mensajeTitulo" />
+
+                                </h:inputText>
+
+                                <h:panelGroup
+                                    id="mensajeTitulo"
+                                    layout="block">
+                                    <h:message
+                                        for="titulo"
+                                        styleClass="error" />
+                                </h:panelGroup>
+                            </div>
+
+                            <!-- TIPO -->
+                            <div class="campo">
+                                <h:outputLabel
+                                    for="tipo"
+                                    value="Tipo de vivienda"
+                                    styleClass="etiqueta" />
+
+                                <h:selectOneMenu
+                                    id="tipo"
+                                    value="#{editarViviendaBean.vivienda.tipo}"
+                                    required="true"
+                                    requiredMessage="Selecciona un tipo de vivienda."
+                                    styleClass="entrada">
+
+                                    <f:selectItem
+                                        itemLabel="Selecciona una opción"
+                                        itemValue=""
+                                        noSelectionOption="true" />
+
+                                    <f:selectItem
+                                        itemLabel="Casa"
+                                        itemValue="Casa" />
+
+                                    <f:selectItem
+                                        itemLabel="Apartamento"
+                                        itemValue="Apartamento" />
+
+                                    <f:selectItem
+                                        itemLabel="Habitación"
+                                        itemValue="Habitación" />
+
+                                </h:selectOneMenu>
+
+                                <h:message
+                                    for="tipo"
+                                    styleClass="error" />
+                            </div>
+
+                            <!-- DIRECCIÓN -->
+                            <div class="campo campo-ancho">
+                                <h:outputLabel
+                                    for="direccion"
+                                    value="Dirección"
+                                    styleClass="etiqueta" />
+
+                                <h:inputText
+                                    id="direccion"
+                                    value="#{editarViviendaBean.vivienda.direccion}"
+                                    required="true"
+                                    requiredMessage="La dirección es obligatoria."
+                                    validatorMessage="La dirección debe tener entre 5 y 150 caracteres."
+                                    styleClass="entrada">
+
+                                    <f:validateLength
+                                        minimum="5"
+                                        maximum="150" />
+
+                                </h:inputText>
+
+                                <h:message
+                                    for="direccion"
+                                    styleClass="error" />
+                            </div>
+
+                            <!-- ZONA -->
+                            <div class="campo">
+                                <h:outputLabel
+                                    for="zona"
+                                    value="Zona"
+                                    styleClass="etiqueta" />
+
+                                <h:inputText
+                                    id="zona"
+                                    value="#{editarViviendaBean.vivienda.zona}"
+                                    required="true"
+                                    requiredMessage="La zona es obligatoria."
+                                    validatorMessage="La zona debe tener entre 2 y 100 caracteres."
+                                    styleClass="entrada">
+
+                                    <f:validateLength
+                                        minimum="2"
+                                        maximum="100" />
+
+                                </h:inputText>
+
+                                <h:message
+                                    for="zona"
+                                    styleClass="error" />
+                            </div>
+
+                            <!-- PRECIO -->
+                            <div class="campo">
+                                <h:outputLabel
+                                    for="precio"
+                                    value="Precio mensual ($)"
+                                    styleClass="etiqueta" />
+
+                                <h:inputText
+                                    id="precio"
+                                    value="#{editarViviendaBean.vivienda.precio}"
+                                    required="true"
+                                    requiredMessage="El precio es obligatorio."
+                                    validatorMessage="El precio debe estar entre $0.01 y $100,000.00."
+                                    styleClass="entrada">
+
+                                    <f:convertNumber
+                                        locale="en_US" />
+
+                                    <f:validateDoubleRange
+                                        minimum="0.01"
+                                        maximum="100000.00" />
+
+                                    <f:ajax
+                                        event="blur"
+                                        execute="@this"
+                                        render="mensajePrecio" />
+
+                                </h:inputText>
+
+                                <h:panelGroup
+                                    id="mensajePrecio"
+                                    layout="block">
+                                    <h:message
+                                        for="precio"
+                                        styleClass="error" />
+                                </h:panelGroup>
+                            </div>
+
+                            <!-- HABITACIONES -->
+                            <div class="campo">
+                                <h:outputLabel
+                                    for="habitaciones"
+                                    value="Número de habitaciones"
+                                    styleClass="etiqueta" />
+
+                                <h:inputText
+                                    id="habitaciones"
+                                    value="#{editarViviendaBean.vivienda.habitaciones}"
+                                    required="true"
+                                    requiredMessage="El número de habitaciones es obligatorio."
+                                    validatorMessage="Debe indicar entre 1 y 50 habitaciones."
+                                    styleClass="entrada">
+
+                                    <f:validateLongRange
+                                        minimum="1"
+                                        maximum="50" />
+
+                                    <f:ajax
+                                        event="blur"
+                                        execute="@this"
+                                        render="mensajeHabitaciones" />
+
+                                </h:inputText>
+
+                                <h:panelGroup
+                                    id="mensajeHabitaciones"
+                                    layout="block">
+                                    <h:message
+                                        for="habitaciones"
+                                        styleClass="error" />
+                                </h:panelGroup>
+                            </div>
+
+                            <!-- DESCRIPCIÓN -->
+                            <div class="campo campo-ancho">
+                                <h:outputLabel
+                                    for="descripcion"
+                                    value="Descripción"
+                                    styleClass="etiqueta" />
+
+                                <h:inputTextarea
+                                    id="descripcion"
+                                    value="#{editarViviendaBean.vivienda.descripcion}"
+                                    rows="5"
+                                    styleClass="entrada" />
+                            </div>
+
+                            <!-- DISPONIBILIDAD -->
+                            <div class="campo campo-ancho opcion-disponible">
+                                <h:selectBooleanCheckbox
+                                    id="disponible"
+                                    value="#{editarViviendaBean.vivienda.disponible}" />
+
+                                <h:outputLabel
+                                    for="disponible"
+                                    value="Vivienda disponible" />
+                            </div>
+
+                        </div>
+
+                        <div class="acciones-formulario">
+                            <h:commandButton
+                                value="Guardar cambios"
+                                action="#{editarViviendaBean.actualizar}"
+                                styleClass="boton" />
+
+                            <a class="enlace-volver"
+                               href="viviendas-jpa.xhtml">
+                                Cancelar y volver al catálogo
+                            </a>
+                        </div>
+
+                    </h:form>
+
+                </section>
+
+            </h:panelGroup>
+
+        </main>
+    </div>
 
 </h:body>
 </html>

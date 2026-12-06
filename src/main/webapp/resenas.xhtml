@@ -1,403 +1,236 @@
+
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="http://xmlns.jcp.org/jsf/html"
       xmlns:f="http://xmlns.jcp.org/jsf/core">
 
 <f:metadata>
-
-    <f:viewParam
-        name="id"
-        value="#{resenaBean.viviendaId}" />
-
-    <f:viewAction
-        action="#{resenaBean.cargar}"
-        onPostback="false" />
-
+    <f:viewParam name="id" value="#{resenaBean.viviendaId}" />
+    <f:viewAction action="#{resenaBean.cargar}" onPostback="false" />
 </f:metadata>
 
 <h:head>
-
     <title>Reseñas de viviendas - AlquilaUDB</title>
-
     <meta charset="UTF-8" />
-
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f5f6fa;
-            margin: 35px;
-            color: #243b55;
-        }
-
-        .contenedor {
-            max-width: 750px;
-            background-color: white;
-            padding: 25px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            margin-bottom: 25px;
-        }
-
-        .campo {
-            margin-bottom: 18px;
-        }
-
-        .etiqueta {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 6px;
-        }
-
-        .entrada {
-            width: 100%;
-            padding: 10px;
-            box-sizing: border-box;
-            border: 1px solid #aaa;
-            border-radius: 4px;
-        }
-
-        .error {
-            color: #b00020;
-            display: block;
-            margin-top: 5px;
-            font-size: 13px;
-        }
-
-        .boton {
-            padding: 12px 20px;
-            background-color: #243b55;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-
-        .boton:hover {
-            background-color: #365777;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background-color: white;
-            margin-bottom: 20px;
-        }
-
-        th, td {
-            border: 1px solid #ddd;
-            padding: 10px;
-            text-align: left;
-            vertical-align: top;
-        }
-
-        th {
-            background-color: #243b55;
-            color: white;
-        }
-
-        tr:nth-child(even) {
-            background-color: #f2f2f2;
-        }
-
-        .enlace {
-            display: inline-block;
-            margin-top: 15px;
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" type="text/css" href="css/estilo-fase2.css" />
+    <link rel="stylesheet" type="text/css" href="css/alquila-final.css" />
+    <style type="text/css">
+        body.pagina-resenas-jsf { margin: 0; background: #f2f6f9; color: #122e43;
+            font: 16px/1.6 "Segoe UI", Arial, sans-serif; }
+        .pagina-resenas-jsf .hero-app h1 { color: #fff !important; }
+        .pagina-resenas-jsf .hero-app p { color: #e2f3f5; }
+        .pagina-resenas-jsf .contenido-resenas { max-width: 980px; margin: 24px auto; }
+        .pagina-resenas-jsf .tarjeta-resenas { background: #fff; border: 1px solid #dce7ed;
+            border-radius: 16px; padding: clamp(20px, 4vw, 32px); margin-bottom: 20px;
+            box-shadow: 0 14px 44px rgba(25,55,75,.075); }
+        .pagina-resenas-jsf .tarjeta-resenas h2 { margin: 0 0 9px; color: #10354c;
+            font-size: clamp(21px, 3vw, 27px); }
+        .pagina-resenas-jsf .texto-ayuda { margin: 0 0 20px; color: #4b6474; }
+        .pagina-resenas-jsf .datos-breves { display: flex; flex-wrap: wrap; gap: 12px; }
+        .pagina-resenas-jsf .dato-breve { padding: 12px 15px; border: 1px solid #e0ebef;
+            background: #f7fafb; border-radius: 10px; }
+        .pagina-resenas-jsf .dato-breve strong { color: #29485a; }
+        .pagina-resenas-jsf .tabla-scroll { max-width: 100%; overflow-x: auto;
+            border: 1px solid #dce7ed; border-radius: 11px; }
+        .pagina-resenas-jsf .tabla-resenas { width: 100%; min-width: 670px;
+            border-collapse: collapse; margin: 0; background: #fff; font-size: 14px; }
+        .pagina-resenas-jsf .tabla-resenas th { text-align: left; padding: 14px;
+            background: #18465f !important; color: #fff !important;
+            border-bottom: 1px solid #10354c; }
+        .pagina-resenas-jsf .tabla-resenas td { padding: 14px; border-bottom: 1px solid #e8eff3;
+            vertical-align: top; overflow-wrap: anywhere; }
+        .pagina-resenas-jsf .tabla-resenas tr:nth-child(even) { background: #f7fafb; }
+        .pagina-resenas-jsf .estado-vacio { padding: 18px;
+            background: #f7fafb; border: 1px dashed #bfd0d9; border-radius: 10px; }
+        .pagina-resenas-jsf .grid-campos { display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px; }
+        .pagina-resenas-jsf .campo { min-width: 0; }
+        .pagina-resenas-jsf .campo-ancho { grid-column: 1 / -1; }
+        .pagina-resenas-jsf .etiqueta { display: block; font-weight: 700;
+            color: #29485a; margin-bottom: 6px; }
+        .pagina-resenas-jsf .entrada { box-sizing: border-box; width: 100%; min-height: 44px;
+            padding: 11px 12px; border: 1px solid #b8cbd5; border-radius: 10px;
+            background: white; color: #122e43; font: inherit; }
+        .pagina-resenas-jsf textarea.entrada { min-height: 125px; resize: vertical; }
+        .pagina-resenas-jsf .entrada:focus { outline: 3px solid rgba(18,132,139,.15);
+            border-color: #12848b; }
+        .pagina-resenas-jsf .error { display: block; margin-top: 7px;
+            color: #a52137; font-weight: 700; font-size: 13px; }
+        .pagina-resenas-jsf .boton { padding: 11px 20px; margin-top: 20px;
+            min-height: 44px; border: 1px solid #0a455a; border-radius: 10px;
+            background: #14617a; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+        .pagina-resenas-jsf .boton:hover { background: #0a455a; }
+        .pagina-resenas-jsf .volver { display: inline-block; padding: 10px 16px;
+            background: #fff; border: 1px solid #bfd0d9; border-radius: 10px;
+            color: #0a455a; text-decoration: none; font-weight: 700; }
+        @media (max-width: 700px) {
+            .pagina-resenas-jsf .grid-campos { grid-template-columns: 1fr; }
+            .pagina-resenas-jsf .campo-ancho { grid-column: auto; }
         }
     </style>
-    
-    <link rel="stylesheet" type="text/css" href="css/estilo-fase2.css" />
-
 </h:head>
 
-<h:body>
+<h:body styleClass="pagina-resenas-jsf">
+    <div class="marco-app">
+        <header class="cabecera-app">
+            <a class="marca-app" href="viviendas-jpa.xhtml">
+                <span class="marca-simbolo">AU</span>
+                <span class="marca-texto"><strong>AlquilaUDB</strong>
+                    <small>Viviendas para estudiantes</small></span>
+            </a>
+            <nav class="navegacion-app" aria-label="Navegación principal">
+                <a href="viviendas-jpa.xhtml">Catálogo JSF</a>
+                <a href="cliente-rest.html">Cliente REST</a>
+                <a href="vivienda">Vista JSP</a>
+            </nav>
+        </header>
 
-    <h1>Reseñas de viviendas</h1>
+        <section class="hero-app">
+            <span class="sobretitulo">OPINIONES DE ESTUDIANTES</span>
+            <h1>Reseñas de viviendas</h1>
+            <p>Consulta experiencias de otros usuarios y comparte tu opinión.</p>
+        </section>
 
-    <!-- VIVIENDA NO ENCONTRADA -->
-
-    <h:panelGroup
-        rendered="#{empty resenaBean.vivienda}">
-
-        <p>No se encontró la vivienda solicitada.</p>
-
-    </h:panelGroup>
-
-    <!-- VIVIENDA ENCONTRADA -->
-
-    <h:panelGroup
-        rendered="#{not empty resenaBean.vivienda}">
-
-        <div class="contenedor">
-
-            <h2>
-                <h:outputText
-                    value="#{resenaBean.vivienda.titulo}" />
-            </h2>
-
-            <p>
-                <strong>Zona: </strong>
-                <h:outputText
-                    value="#{resenaBean.vivienda.zona}" />
-            </p>
-
-            <p>
-                <strong>Tipo: </strong>
-                <h:outputText
-                    value="#{resenaBean.vivienda.tipo}" />
-            </p>
-
-            <p>
-                <strong>Precio mensual: $</strong>
-
-                <h:outputText
-                    value="#{resenaBean.vivienda.precio}">
-
-                    <f:convertNumber
-                        minFractionDigits="2"
-                        maxFractionDigits="2" />
-
-                </h:outputText>
-            </p>
-
+        <div class="barra-orientacion" role="note">
+            <strong>¿Cómo funciona?</strong> Leer y publicar reseñas es público.
+            Selecciona una calificación del 1 al 5 e introduce un comentario de 10 a 1000 caracteres.
         </div>
 
-        <!-- LISTADO DE RESEÑAS -->
+        <main class="contenido-resenas">
+            <h:panelGroup rendered="#{empty resenaBean.vivienda}" layout="block">
+                <section class="tarjeta-resenas">
+                    <h2>Vivienda no encontrada</h2>
+                    <p>No se encontró la vivienda solicitada. Comprueba su identificador desde el catálogo.</p>
+                </section>
+            </h:panelGroup>
 
-        <h2>Opiniones registradas</h2>
+            <h:panelGroup rendered="#{not empty resenaBean.vivienda}" layout="block">
+                <section class="tarjeta-resenas">
+                    <h2><h:outputText value="#{resenaBean.vivienda.titulo}" /></h2>
+                    <p class="texto-ayuda">Estas opiniones corresponden a la vivienda indicada.</p>
+                    <div class="datos-breves">
+                        <div class="dato-breve"><strong>Zona: </strong>
+                            <h:outputText value="#{resenaBean.vivienda.zona}" /></div>
+                        <div class="dato-breve"><strong>Tipo: </strong>
+                            <h:outputText value="#{resenaBean.vivienda.tipo}" /></div>
+                        <div class="dato-breve"><strong>Precio mensual: $</strong>
+                            <h:outputText value="#{resenaBean.vivienda.precio}">
+                                <f:convertNumber minFractionDigits="2" maxFractionDigits="2" />
+                            </h:outputText>
+                        </div>
+                    </div>
+                </section>
 
-        <h:panelGroup
-            rendered="#{empty resenaBean.resenas}">
+                <section class="tarjeta-resenas">
+                    <h2>Opiniones registradas</h2>
+                    <p class="texto-ayuda">Lee las calificaciones y comentarios antes de elegir una vivienda.</p>
 
-            <p>
-                Esta vivienda todavía no tiene reseñas.
-            </p>
-
-        </h:panelGroup>
-
-        <h:dataTable
-            value="#{resenaBean.resenas}"
-            var="r"
-            rendered="#{not empty resenaBean.resenas}">
-
-            <h:column>
-
-                <f:facet name="header">Autor</f:facet>
-
-                <h:outputText value="#{r.autor}" />
-
-            </h:column>
-
-            <h:column>
-
-                <f:facet name="header">Calificación</f:facet>
-
-                <h:outputText
-                    value="#{r.calificacion}" />
-
-                <h:outputText value=" / 5" />
-
-            </h:column>
-
-            <h:column>
-
-                <f:facet name="header">Comentario</f:facet>
-
-                <h:outputText
-                    value="#{r.comentario}" />
-
-            </h:column>
-
-            <h:column>
-
-                <f:facet name="header">Fecha</f:facet>
-
-                <h:outputText
-                    value="#{r.fecha}">
-
-                    <f:convertDateTime
-                        pattern="dd/MM/yyyy HH:mm"
-                        timeZone="America/El_Salvador" />
-
-                </h:outputText>
-
-            </h:column>
-
-        </h:dataTable>
-
-        <!-- FORMULARIO DE RESEÑA -->
-
-        <div class="contenedor">
-
-            <h2>Escribir una reseña</h2>
-
-            <h:form id="formularioResena">
-
-                <h:messages
-                    globalOnly="true"
-                    styleClass="error" />
-
-                <!-- NOMBRE DEL AUTOR -->
-
-                <div class="campo">
-
-                    <h:outputLabel
-                        for="autor"
-                        value="Nombre:"
-                        styleClass="etiqueta" />
-
-                    <h:inputText
-                        id="autor"
-                        value="#{resenaBean.nuevaResena.autor}"
-                        required="true"
-                        requiredMessage="El nombre es obligatorio."
-                        validatorMessage="El nombre debe tener entre 2 y 100 caracteres."
-                        styleClass="entrada">
-
-                        <f:validateLength
-                            minimum="2"
-                            maximum="100" />
-
-                        <f:ajax
-                            event="blur"
-                            execute="@this"
-                            render="mensajeAutor" />
-
-                    </h:inputText>
-
-                    <h:panelGroup
-                        id="mensajeAutor"
-                        layout="block">
-
-                        <h:message
-                            for="autor"
-                            styleClass="error" />
-
+                    <h:panelGroup rendered="#{empty resenaBean.resenas}" layout="block"
+                                  styleClass="estado-vacio">
+                        Esta vivienda todavía no tiene reseñas. Puedes ser la primera persona en opinar.
                     </h:panelGroup>
 
-                </div>
+                    <div class="tabla-scroll">
+                        <h:dataTable value="#{resenaBean.resenas}" var="r"
+                                     rendered="#{not empty resenaBean.resenas}"
+                                     styleClass="tabla-resenas">
+                            <h:column>
+                                <f:facet name="header">Autor</f:facet>
+                                <h:outputText value="#{r.autor}" />
+                            </h:column>
+                            <h:column>
+                                <f:facet name="header">Calificación</f:facet>
+                                <h:outputText value="#{r.calificacion}" />
+                                <h:outputText value=" / 5" />
+                            </h:column>
+                            <h:column>
+                                <f:facet name="header">Comentario</f:facet>
+                                <h:outputText value="#{r.comentario}" />
+                            </h:column>
+                            <h:column>
+                                <f:facet name="header">Fecha</f:facet>
+                                <h:outputText value="#{r.fecha}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy HH:mm"
+                                                       timeZone="America/El_Salvador" />
+                                </h:outputText>
+                            </h:column>
+                        </h:dataTable>
+                    </div>
+                </section>
 
-                <!-- CALIFICACION -->
+                <section class="tarjeta-resenas">
+                    <h2>Escribir una reseña</h2>
+                    <p class="texto-ayuda">Tu opinión ayudará a otros estudiantes a conocer esta vivienda.</p>
+                    <h:form id="formularioResena">
+                        <h:messages globalOnly="true" styleClass="error" />
+                        <div class="grid-campos">
+                            <div class="campo">
+                                <h:outputLabel for="autor" value="Tu nombre"
+                                               styleClass="etiqueta" />
+                                <h:inputText id="autor" value="#{resenaBean.nuevaResena.autor}"
+                                             required="true" requiredMessage="El nombre es obligatorio."
+                                             validatorMessage="El nombre debe tener entre 2 y 100 caracteres."
+                                             styleClass="entrada">
+                                    <f:validateLength minimum="2" maximum="100" />
+                                    <f:ajax event="blur" execute="@this" render="mensajeAutor" />
+                                </h:inputText>
+                                <h:panelGroup id="mensajeAutor" layout="block">
+                                    <h:message for="autor" styleClass="error" />
+                                </h:panelGroup>
+                            </div>
+                            <div class="campo">
+                                <h:outputLabel for="calificacion" value="Calificación"
+                                               styleClass="etiqueta" />
+                                <h:selectOneMenu id="calificacion"
+                                                 value="#{resenaBean.nuevaResena.calificacion}"
+                                                 required="true"
+                                                 requiredMessage="Selecciona una calificación."
+                                                 validatorMessage="La calificación debe estar entre 1 y 5."
+                                                 styleClass="entrada">
+                                    <f:selectItem itemLabel="Selecciona una opción" itemValue="0"
+                                                  noSelectionOption="true" />
+                                    <f:selectItem itemLabel="1 - Muy mala" itemValue="1" />
+                                    <f:selectItem itemLabel="2 - Mala" itemValue="2" />
+                                    <f:selectItem itemLabel="3 - Regular" itemValue="3" />
+                                    <f:selectItem itemLabel="4 - Buena" itemValue="4" />
+                                    <f:selectItem itemLabel="5 - Excelente" itemValue="5" />
+                                    <f:validateLongRange minimum="1" maximum="5" />
+                                    <f:ajax event="change" execute="@this"
+                                            render="mensajeCalificacion" />
+                                </h:selectOneMenu>
+                                <h:panelGroup id="mensajeCalificacion" layout="block">
+                                    <h:message for="calificacion" styleClass="error" />
+                                </h:panelGroup>
+                            </div>
+                            <div class="campo campo-ancho">
+                                <h:outputLabel for="comentario" value="Comentario"
+                                               styleClass="etiqueta" />
+                                <h:inputTextarea id="comentario"
+                                                 value="#{resenaBean.nuevaResena.comentario}"
+                                                 rows="5" required="true"
+                                                 requiredMessage="El comentario es obligatorio."
+                                                 validatorMessage="El comentario debe tener entre 10 y 1000 caracteres."
+                                                 styleClass="entrada">
+                                    <f:validator validatorId="comentarioResenaValidator" />
+                                    <f:ajax event="blur" execute="@this"
+                                            render="mensajeComentario" />
+                                </h:inputTextarea>
+                                <h:panelGroup id="mensajeComentario" layout="block">
+                                    <h:message for="comentario" styleClass="error" />
+                                </h:panelGroup>
+                            </div>
+                        </div>
+                        <h:commandButton value="Publicar reseña"
+                                         action="#{resenaBean.registrar}"
+                                         styleClass="boton" />
+                    </h:form>
+                </section>
+            </h:panelGroup>
 
-                <div class="campo">
-
-                    <h:outputLabel
-                        for="calificacion"
-                        value="Calificación:"
-                        styleClass="etiqueta" />
-
-                    <h:selectOneMenu
-                        id="calificacion"
-                        value="#{resenaBean.nuevaResena.calificacion}"
-                        required="true"
-                        requiredMessage="Selecciona una calificación."
-                        validatorMessage="La calificación debe estar entre 1 y 5."
-                        styleClass="entrada">
-
-                        <f:selectItem
-                            itemLabel="Selecciona una opción"
-                            itemValue="0"
-                            noSelectionOption="true" />
-
-                        <f:selectItem
-                            itemLabel="1 - Muy mala"
-                            itemValue="1" />
-
-                        <f:selectItem
-                            itemLabel="2 - Mala"
-                            itemValue="2" />
-
-                        <f:selectItem
-                            itemLabel="3 - Regular"
-                            itemValue="3" />
-
-                        <f:selectItem
-                            itemLabel="4 - Buena"
-                            itemValue="4" />
-
-                        <f:selectItem
-                            itemLabel="5 - Excelente"
-                            itemValue="5" />
-
-                        <f:validateLongRange
-                            minimum="1"
-                            maximum="5" />
-
-                        <f:ajax
-                            event="change"
-                            execute="@this"
-                            render="mensajeCalificacion" />
-
-                    </h:selectOneMenu>
-
-                    <h:panelGroup
-                        id="mensajeCalificacion"
-                        layout="block">
-
-                        <h:message
-                            for="calificacion"
-                            styleClass="error" />
-
-                    </h:panelGroup>
-
-                </div>
-
-                <!-- COMENTARIO -->
-
-                <div class="campo">
-
-                    <h:outputLabel
-                        for="comentario"
-                        value="Comentario:"
-                        styleClass="etiqueta" />
-
-                    <h:inputTextarea
-                        id="comentario"
-                        value="#{resenaBean.nuevaResena.comentario}"
-                        rows="5"
-                        required="true"
-                        requiredMessage="El comentario es obligatorio."
-                        validatorMessage="El comentario debe tener entre 10 y 1000 caracteres."
-                        styleClass="entrada">
-
-                        <f:validator
-                        validatorId="comentarioResenaValidator" />
-
-                        <f:ajax
-                            event="blur"
-                            execute="@this"
-                            render="mensajeComentario" />
-
-                    </h:inputTextarea>
-
-                    <h:panelGroup
-                        id="mensajeComentario"
-                        layout="block">
-
-                        <h:message
-                            for="comentario"
-                            styleClass="error" />
-
-                    </h:panelGroup>
-
-                </div>
-
-                <!-- PUBLICAR -->
-
-                <h:commandButton
-                    value="Publicar reseña"
-                    action="#{resenaBean.registrar}"
-                    styleClass="boton" />
-
-            </h:form>
-
-        </div>
-
-    </h:panelGroup>
-
-    <h:link
-        outcome="/viviendas-jpa"
-        value="Volver al listado de viviendas"
-        styleClass="enlace" />
-
+            <h:link outcome="/viviendas-jpa" value="Volver al catálogo"
+                    styleClass="volver" />
+        </main>
+    </div>
 </h:body>
 </html>

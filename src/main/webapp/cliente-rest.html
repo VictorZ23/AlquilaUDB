@@ -47,11 +47,29 @@
         .oculto { display: none !important; }
         @media (max-width: 690px) { .form-grid { grid-template-columns: 1fr; } .contenedor { padding: 24px 12px; } h1 { font-size: 27px; } .panel { padding: 17px; } }
     </style>
+    <link rel="stylesheet" href="css/alquila-final.css">
 </head>
-<body>
+<body class="pagina-rest">
 <main class="contenedor">
-    <h1>AlquilaUDB - Cliente REST</h1>
-    <p class="subtitulo">Cliente desarrollado con HTML y JavaScript para consumir los servicios REST de AlquilaUDB.</p>
+    <header class="cabecera-app">
+        <a href="viviendas-jpa.xhtml" class="marca-app" aria-label="AlquilaUDB, abrir el catálogo">
+            <span class="marca-simbolo">AU</span>
+            <span class="marca-texto"><strong>AlquilaUDB</strong><small>Viviendas para estudiantes</small></span>
+        </a>
+        <nav class="navegacion-app" aria-label="Secciones del sistema">
+            <a href="viviendas-jpa.xhtml">Catálogo JSF</a>
+            <a href="cliente-rest.html" class="nav-actual" aria-current="page">Cliente REST</a>
+            <a href="vivienda">Vista JSP</a>
+        </nav>
+    </header>
+    <section class="hero-app" aria-labelledby="titulo-rest">
+        <span class="sobretitulo">Consulta y administración</span>
+        <h1 id="titulo-rest">Viviendas a un clic de distancia</h1>
+        <p>Explora el catálogo, consulta detalles y reseñas o administra los registros si tienes permisos.</p>
+    </section>
+    <div class="barra-orientacion" role="note">
+        <strong>Empieza aquí:</strong> pulsa «Actualizar viviendas» para ver el listado. La consulta y las reseñas son públicas; la administración necesita usuario y contraseña ADMIN.
+    </div>
 
     <div class="acciones">
         <button type="button" id="actualizar">Actualizar viviendas</button>

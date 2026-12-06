@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml"
+<html lang="es" xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="http://xmlns.jcp.org/jsf/html"
       xmlns:f="http://xmlns.jcp.org/jsf/core">
 
@@ -8,6 +8,7 @@
     <title>Viviendas con JPA - AlquilaUDB</title>
 
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <style>
         body {
@@ -140,31 +141,38 @@
     </style>
 
     <link rel="stylesheet" type="text/css" href="css/estilo-fase2.css" />
+    <!-- Estilo final al final para respetar las pantallas existentes. -->
+    <link rel="stylesheet" type="text/css" href="css/alquila-final.css" />
 
 </h:head>
 
-<h:body>
-
-    <h1>AlquilaUDB - Viviendas con JPA</h1>
-
-    <p>
-        Consulta y administración de viviendas con JSF,
-        CDI y Hibernate.
-    </p>
-
-    <!-- ENLACES PRINCIPALES -->
-
-    <div class="enlaces">
-
-        <h:link
-            outcome="/registrar-vivienda"
-            value="Registrar nueva vivienda" />
-
-        <a href="vivienda">
-            Ver listado anterior (JDBC)
+<h:body styleClass="pagina-catalogo">
+<div class="marco-app">
+    <header class="cabecera-app">
+        <a href="viviendas-jpa.xhtml" class="marca-app" aria-label="AlquilaUDB, inicio del catálogo">
+            <span class="marca-simbolo">AU</span>
+            <span class="marca-texto"><strong>AlquilaUDB</strong><small>Viviendas para estudiantes</small></span>
         </a>
+        <nav class="navegacion-app" aria-label="Secciones del sistema">
+            <a href="viviendas-jpa.xhtml" class="nav-actual" aria-current="page">Catálogo JSF</a>
+            <a href="cliente-rest.html">Cliente REST</a>
+            <a href="vivienda">Vista JSP</a>
+        </nav>
+    </header>
 
-    </div>
+    <main id="contenido-principal">
+        <section class="hero-app" aria-labelledby="titulo-catalogo">
+            <span class="sobretitulo">Explora tus opciones</span>
+            <h1 id="titulo-catalogo">Encuentra una vivienda a tu medida</h1>
+            <p>Consulta las opciones disponibles para estudiantes, filtra por zona o tipo y revisa sus detalles y reseñas.</p>
+        </section>
+        <div class="barra-orientacion" role="note">
+            <strong>¿Cómo funciona?</strong> Buscar, consultar detalles y leer reseñas es público.
+            Para registrar, editar o eliminar viviendas necesitas el perfil ADMIN.
+        </div>
+        <div class="enlaces acciones-rapidas">
+            <h:link outcome="/registrar-vivienda" value="+ Registrar vivienda (ADMIN)" styleClass="boton" />
+        </div>
 
     <h:form id="formularioListado">
 
@@ -176,13 +184,14 @@
 
         <div class="filtros">
 
-            <h2>Buscar viviendas</h2>
+            <h2>Busca por ubicación o tipo</h2>
+            <p class="explicacion-seccion">Puedes combinar los filtros. Después pulsa Buscar para actualizar el listado.</p>
 
             <div class="grupoFiltro">
 
                 <h:outputLabel
                     for="textoBusqueda"
-                    value="Título o zona:"
+                    value="Título o zona"
                     styleClass="etiqueta" />
 
                 <h:inputText
@@ -196,7 +205,7 @@
 
                 <h:outputLabel
                     for="tipoFiltro"
-                    value="Tipo:"
+                    value="Tipo de vivienda"
                     styleClass="etiqueta" />
 
                 <h:selectOneMenu
@@ -269,6 +278,9 @@
         <h:panelGroup
             id="contenedorResultados"
             layout="block">
+            <section class="seccion-resultados" aria-label="Resultados de búsqueda">
+                <h2>Resultados de tu búsqueda</h2>
+                <p class="explicacion-seccion">Selecciona Ver detalle para consultar una vivienda. Editar y Eliminar requieren ADMIN.</p>
 
             <h:panelGroup
                 rendered="#{empty viviendaJpaBean.viviendas}">
@@ -281,8 +293,10 @@
 
             <!-- TABLA DE VIVIENDAS -->
 
+            <div class="tabla-scroll" role="region" aria-label="Tabla de viviendas; desplázate horizontalmente si es necesario" tabindex="0">
             <h:dataTable
                 id="tablaViviendas"
+                styleClass="tabla-viviendas"
                 value="#{viviendaJpaBean.viviendas}"
                 var="v"
                 rendered="#{not empty viviendaJpaBean.viviendas}">
@@ -428,10 +442,13 @@
                 </h:column>
 
             </h:dataTable>
+            </div>
 
+            </section>
         </h:panelGroup>
 
     </h:form>
-
+    </main>
+</div>
 </h:body>
 </html>

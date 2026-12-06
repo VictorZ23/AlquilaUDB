@@ -1,42 +1,138 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml"
+<html lang="es"
+      xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="http://xmlns.jcp.org/jsf/html">
+
 <h:head>
     <meta charset="UTF-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
     <title>Confirmar eliminación - AlquilaUDB</title>
-    <style>
-        body { font-family: Arial, sans-serif; background: #f5f6fa;
-               color: #243b55; margin: 35px; }
-        main { max-width: 620px; background: white; padding: 24px;
-               border: 1px solid #ddd; border-radius: 8px; }
-        .boton { border: 0; border-radius: 4px; padding: 10px 16px;
-                 background: #b02a37; color: white; cursor: pointer; }
-        .cancelar { margin-left: 18px; }
-        .error { color: #b00020; font-weight: bold; }
-    </style>
+
+    <link rel="stylesheet"
+          type="text/css"
+          href="css/alquila-final.css" />
 </h:head>
-<h:body>
-    <main>
-        <h1>Confirmar eliminación</h1>
-        <p>Vas a eliminar la vivienda ID
-            <strong><h:outputText value="#{viviendaJpaBean.idParaEliminar}" /></strong>.
-            Esta operación no se puede deshacer.
-        </p>
-        <p>Para continuar necesitas el perfil ADMIN. El listado y las reseñas
-            seguirán disponibles públicamente.</p>
-        <h:form id="formEliminar">
-            <h:messages globalOnly="true" styleClass="error" />
-            <!-- Nombres sin prefijo: validados contra la sesion en el bean. -->
-            <input type="hidden" name="idEliminar"
-                   value="#{viviendaJpaBean.idParaEliminar}" />
-            <input type="hidden" name="csrfToken"
-                   value="#{viviendaJpaBean.csrfToken}" />
-            <h:commandButton value="Confirmar eliminación"
-                             styleClass="boton"
-                             action="#{viviendaJpaBean.eliminarConfirmada}"
-                             onclick="return confirm('¿Confirmas la eliminación definitiva?');" />
-            <h:link outcome="/viviendas-jpa" value="Cancelar" styleClass="cancelar" />
-        </h:form>
-    </main>
+
+<h:body styleClass="pagina-confirmacion">
+
+    <div class="marco-app">
+
+        <!-- ENCABEZADO -->
+        <header class="cabecera-app">
+
+            <a href="viviendas-jpa.xhtml"
+               class="marca-app"
+               aria-label="AlquilaUDB, volver al catálogo">
+
+                <span class="marca-simbolo">AU</span>
+
+                <span class="marca-texto">
+                    <strong>AlquilaUDB</strong>
+                    <small>Viviendas para estudiantes</small>
+                </span>
+
+            </a>
+
+            <nav class="navegacion-app"
+                 aria-label="Navegación principal">
+
+                <a href="viviendas-jpa.xhtml">
+                    Catálogo JSF
+                </a>
+
+                <a href="cliente-rest.html">
+                    Cliente REST
+                </a>
+
+                <a href="vivienda">
+                    Vista JSP
+                </a>
+
+            </nav>
+
+        </header>
+
+        <!-- TARJETA PRINCIPAL -->
+        <main class="tarjeta-confirmacion">
+
+            <span class="sobretitulo"
+                  style="color: #14617a;">
+                ACCIÓN ADMINISTRATIVA
+            </span>
+
+            <h1>Confirmar eliminación</h1>
+
+            <p>
+                Revisa el identificador antes de continuar.
+                Esta acción eliminará definitivamente
+                el registro seleccionado.
+            </p>
+
+            <!-- ADVERTENCIA -->
+            <div class="alerta-riesgo"
+                 role="alert">
+
+                <strong>Atención:</strong>
+
+                Vas a eliminar la vivienda con ID
+
+                <strong>
+                    <h:outputText
+                        value="#{viviendaJpaBean.idParaEliminar}" />
+                </strong>.
+
+                <p>
+                    Esta operación no se puede deshacer.
+                </p>
+
+            </div>
+
+            <p>
+                Para continuar necesitas el perfil
+                <strong>ADMIN</strong>.
+                Si deseas conservar la vivienda,
+                utiliza el botón Cancelar.
+            </p>
+
+            <!-- FORMULARIO JSF PROTEGIDO -->
+            <h:form id="formEliminar">
+
+                <h:messages
+                    globalOnly="true"
+                    styleClass="error" />
+
+                <!-- Mantener los campos de seguridad -->
+                <input type="hidden"
+                       name="idEliminar"
+                       value="#{viviendaJpaBean.idParaEliminar}" />
+
+                <input type="hidden"
+                       name="csrfToken"
+                       value="#{viviendaJpaBean.csrfToken}" />
+
+                <div class="acciones-confirmacion">
+
+                    <h:commandButton
+                        value="Sí, eliminar definitivamente"
+                        styleClass="boton boton-peligro"
+                        action="#{viviendaJpaBean.eliminarConfirmada}"
+                        onclick="return confirm('¿Confirmas la eliminación definitiva?');" />
+
+                    <h:link
+                        outcome="/viviendas-jpa"
+                        value="Cancelar y volver"
+                        styleClass="cancelar" />
+
+                </div>
+
+            </h:form>
+
+        </main>
+
+    </div>
+
 </h:body>
 </html>
